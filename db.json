@@ -12589,6 +12589,58 @@
       "type": "expense",
       "paymentDate": "2026-10-27",
       "vezes": 1
+    },
+    {
+      "id": "1794346735403-income",
+      "description": "Cartao BV",
+      "amount": "184.50",
+      "category": "Renda",
+      "date": "2026-11-05",
+      "payment": "Pix",
+      "user": "Sidicley",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-11-05",
+      "vezes": 1
+    },
+    {
+      "id": "1794346949436-income",
+      "description": "Cartao BV",
+      "amount": "210",
+      "category": "Renda",
+      "date": "2026-11-06",
+      "payment": "Pix",
+      "user": "Renato",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-11-06",
+      "vezes": 1
+    },
+    {
+      "id": "1794346968083-income",
+      "description": "Cartao BV",
+      "amount": "280",
+      "category": "Renda",
+      "date": "2026-11-06",
+      "payment": "Pix",
+      "user": "Renato",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-11-06",
+      "vezes": 1
+    },
+    {
+      "id": "1794347179107-income",
+      "description": "Cartao Nubank",
+      "amount": "77",
+      "category": "Renda",
+      "date": "2026-11-06",
+      "payment": "Dinheiro",
+      "user": "Junior",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-11-06",
+      "vezes": 1
     }
   ],
   "configs": {

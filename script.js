@@ -139,11 +139,11 @@ function setTitular(val) {
 }
 
 let activeFilters = {
-    year: [], month: [], day: [], payment: [], paymentIncome: [], user: [], category: [], status: [], type: []
+    year: [], month: [], day: [], payment: [], paymentIncome: [], user: [], userIncome: [], category: [], status: [], type: []
 };
 
 let activeMultiSelect = {
-    year: false, month: false, day: false, payment: false, paymentIncome: false, user: false, category: false, status: false, type: false
+    year: false, month: false, day: false, payment: false, paymentIncome: false, user: false, userIncome: false, category: false, status: false, type: false
 };
 
 let editingId = null;
@@ -468,7 +468,16 @@ function getTxValue(t, key) {
     if (key === 'day') return new Date(t.date + 'T00:00:00').getDate().toString();
     if (key === 'type') return t.type === 'income' ? (configs.type[0] || 'Receita') : (configs.type[1] || 'Despesa');
     if (key === 'paymentIncome') return t.payment;
+    if (key === 'userIncome') return t.user;
     return t[key];
+}
+
+// Na aba Receitas o slicer de Usuário controla o filtro próprio dela (userIncome)
+function isIncomeTabActive() {
+    return !!document.getElementById('content-income')?.classList.contains('active');
+}
+function mapFilterKey(key) {
+    return (key === 'user' && isIncomeTabActive()) ? 'userIncome' : key;
 }
 
 function renderSlicers() {
@@ -490,10 +499,13 @@ function renderSlicers() {
     createSlicerOptions('status', configs.status);
     createSlicerOptions('type', configs.type);
 
-    // Atualizar visual dos botões de multi-seleção
-    Object.keys(activeMultiSelect).forEach(key => {
-        const btn = document.querySelector(`#slicer-${key} .btn-multi`);
-        if (btn) btn.classList.toggle('active', activeMultiSelect[key]);
+    // Atualizar visual dos botões de multi-seleção (slicer 'user' segue o filtro da aba ativa)
+    const multiStates = { ...activeMultiSelect };
+    delete multiStates.userIncome;
+    multiStates.user = isIncomeTabActive() ? activeMultiSelect.userIncome : activeMultiSelect.user;
+    Object.keys(multiStates).forEach(k => {
+        const btn = document.querySelector(`#slicer-${k} .btn-multi`);
+        if (btn) btn.classList.toggle('active', multiStates[k]);
     });
 }
 
@@ -516,15 +528,17 @@ function createSlicerOptions(key, options) {
 
     // Lógica Excel: Verificar quais opções têm dados considerando os OUTROS filtros
     // 'type' ignorado (cada aba é fixa no seu tipo); o filtro de Tipo da aba corrente entra no cross
-    const isIncomeTab = document.getElementById('content-income')?.classList.contains('active');
+    const isIncomeTab = isIncomeTabActive();
     const tabType = isIncomeTab ? 'income' : 'expense';
     const payKey = isIncomeTab ? 'paymentIncome' : 'payment';
-    const otherFiltersKeys = Object.keys(activeFilters).filter(k => k !== key && k !== 'type' && k !== 'payment' && k !== 'paymentIncome');
+    // Usuário da aba corrente (user na Despesas, userIncome na Receitas)
+    const userKey = isIncomeTab ? 'userIncome' : 'user';
+    key = mapFilterKey(key);
+    if (!Array.isArray(activeFilters[key])) activeFilters[key] = [];
+    const otherFiltersKeys = Object.keys(activeFilters).filter(k => k !== key && k !== 'type' && k !== 'payment' && k !== 'paymentIncome' && k !== 'user' && k !== 'userIncome');
     // Demais slicers reagem ao Tipo marcado (ex.: Nubank marcado → só aparece quem tem dados nela)
     if (key !== 'payment' && key !== 'paymentIncome') otherFiltersKeys.push(payKey);
-    
-    // Mapear opções para objetos com status de dados
-    if (!Array.isArray(activeFilters[key])) activeFilters[key] = [];
+    if (key !== 'user' && key !== 'userIncome') otherFiltersKeys.push(userKey);
     // payment só enxerga despesas e paymentIncome só receitas (evita receita do titular
     // liberar opção de Tipo na aba Despesas, e despesa alheia liberar Tipo na aba Receitas);
     // nos demais slicers, considerar apenas transações do tipo da aba corrente
@@ -573,12 +587,14 @@ function createSlicerOptions(key, options) {
 }
 
 function toggleMultiSelect(key, btn) {
+    key = mapFilterKey(key);
     activeMultiSelect[key] = !activeMultiSelect[key];
     btn.classList.toggle('active', activeMultiSelect[key]);
     saveFiltersState();
 }
 
 function toggleFilter(key, value) {
+    key = mapFilterKey(key);
     if (!Array.isArray(activeFilters[key])) activeFilters[key] = [];
     const idx = activeFilters[key].indexOf(value);
     
@@ -597,6 +613,7 @@ function toggleFilter(key, value) {
 }
 
 function clearSlicer(key) {
+    key = mapFilterKey(key);
     if (!Array.isArray(activeFilters[key])) activeFilters[key] = [];
     else activeFilters[key] = [];
     activeMultiSelect[key] = false;
@@ -664,7 +681,7 @@ function buildTxRow(t) {
                 </select>
             </td>
             <td>
-                <select id="edit-user-${t.id}" ${t.type === 'income' ? 'disabled' : ''}>
+                <select id="edit-user-${t.id}">
                     ${configs.user.map(u => `<option value="${u}" ${u === t.user ? 'selected' : ''}>${u}</option>`).join('')}
                 </select>
             </td>
@@ -712,7 +729,8 @@ function updateUI() {
 
     // Filtros compartilhados (tipo ignorado: cada aba filtra pelo seu tipo fixo)
     // payment (Tipo Despesa) só na aba Despesas, paymentIncome (Tipo Receita) só na aba Receitas
-    // user + category valem para ambas
+    // O Usuário tem filtro separado por aba: 'user' nas Despesas, 'userIncome' na Receitas
+    // Na Receitas a Categoria é travada em Renda, então o filtro de categoria dela é ignorado
     const filteredBase = transactions.filter(t => {
         const ref = getReferenceMonth(t.date, t.payment);
         const tYear = ref.year.toString();
@@ -721,14 +739,15 @@ function updateUI() {
 
         const match = (k, v) => !activeFilters[k] || activeFilters[k].length === 0 || activeFilters[k].includes(v);
         return match('year', tYear) && match('month', tMonth) && match('day', tDay) &&
-               match('user', t.user) &&
                match('category', t.category) && match('status', t.status);
     });
 
     const matchPay = (v) => !activeFilters.payment || activeFilters.payment.length === 0 || activeFilters.payment.includes(v);
     const matchPayInc = (v) => !activeFilters.paymentIncome || activeFilters.paymentIncome.length === 0 || activeFilters.paymentIncome.includes(v);
-    const filteredExpenses = sortTxList(filteredBase.filter(t => t.type === 'expense' && matchPay(t.payment)));
-    const filteredIncome = sortTxList(filteredBase.filter(t => t.type === 'income' && matchPayInc(t.payment)));
+    const matchUserExp = (v) => !activeFilters.user || activeFilters.user.length === 0 || activeFilters.user.includes(v);
+    const matchUserInc = (v) => !activeFilters.userIncome || activeFilters.userIncome.length === 0 || activeFilters.userIncome.includes(v);
+    const filteredExpenses = sortTxList(filteredBase.filter(t => t.type === 'expense' && matchPay(t.payment) && matchUserExp(t.user)));
+    const filteredIncome = sortTxList(filteredBase.filter(t => t.type === 'income' && matchPayInc(t.payment) && matchUserInc(t.user)));
 
     // Income card: receitas pagas - despesas pagas do titular (ignora filtros)
     let incomePaid = 0, expensePaidTitular = 0;
@@ -810,7 +829,6 @@ function populateSelects() {
     }
     if (selectUserIncome) {
         if (configs.titular) selectUserIncome.value = configs.titular;
-        selectUserIncome.disabled = true;
     }
     fill(selectPaymentIncome, configs.paymentIncome);
     fill(selectStatusIncome, configs.status);
@@ -1297,18 +1315,17 @@ function switchTab(tab) {
     if (slicerPay) slicerPay.style.display = (tab === 'income') ? 'none' : '';
     if (slicerPayInc) slicerPayInc.style.display = (tab === 'transactions') ? 'none' : '';
 
-    // Na aba Receitas, Categoria e Usuário ficam desabilitados (travados em Renda + titular)
+    // Na aba Receitas, Categoria fica desabilitada (travada em Renda); Usuário livre (pix próprio ou de terceiros)
     const slicerCat = document.getElementById('slicer-category');
-    const slicerUser = document.getElementById('slicer-user');
-    [[slicerCat, tab === 'income'], [slicerUser, tab === 'income']].forEach(([el, off]) => {
+    [[slicerCat, tab === 'income']].forEach(([el, off]) => {
         if (!el) return;
         el.classList.toggle('slicer-disabled', !!off);
     });
-    // Reforça travamento dos selects de receita (caso o HTML em cache não tenha disabled)
+    // Coloca o titular como padrão no Usuário da receita, sem travar (pode trocar para quem mandou o pix)
     const catInc = document.getElementById('category-income');
     const userInc = document.getElementById('user-income');
     if (catInc) { if (!catInc.value || catInc.value !== 'Renda') { if ([...catInc.options].some(o => o.value === 'Renda')) catInc.value = 'Renda'; } catInc.disabled = true; }
-    if (userInc) { if (configs.titular && [...userInc.options].some(o => o.value === configs.titular)) userInc.value = configs.titular; userInc.disabled = true; }
+    if (userInc && !userInc.value && configs.titular && [...userInc.options].some(o => o.value === configs.titular)) userInc.value = configs.titular;
 
     if (tab === 'summary') renderSummary();
     if (tab === 'debts') renderDebts();
@@ -1423,10 +1440,11 @@ function renderDebts() {
             return ref.year.toString() === sy && ref.month === sm;
         };
         configs.user.forEach(u => {
-            let paidOut = 0, pendOut = 0;
+            let paidOut = 0, pendOut = 0, depIn = 0;
             transactions.forEach(t => {
-                if (t.type !== 'expense' || t.user !== u || !inMonth(t)) return;
                 const v = parseFloat(t.amount || 0);
+                if (t.type === 'income' && t.user === u) { depIn += v; return; }
+                if (t.type !== 'expense' || t.user !== u || !inMonth(t)) return;
                 if (t.status === 'Pago') paidOut += v;
                 else if (t.status === 'Pendente') pendOut += v;
             });
@@ -1434,11 +1452,23 @@ function renderDebts() {
             const card = document.createElement('div');
             card.className = 'extrato-card debts-user-card' + (selectedDebtsUser === u ? ' selected' : '');
             card.onclick = () => selectDebtsUser(u);
-            card.innerHTML = `
-                <span>${u}</span>
-                <p class="debts-net summary-balance-pos">${formatCurrency(paidOut)}</p>
-                <p class="debts-net summary-balance-neg">${formatCurrency(pendOut)}</p>
-            `;
+            if (u === configs.titular) {
+                // Titular: mantém o comportamento antigo (pago / pendente do mês)
+                card.innerHTML = `
+                    <span>${u}</span>
+                    <p class="debts-net summary-balance-pos">${formatCurrency(paidOut)}</p>
+                    <p class="debts-net summary-balance-neg">${formatCurrency(pendOut)}</p>
+                `;
+            } else {
+                // Terceiros: dívida do mês, total de pixs recebidos e o que falta pagar
+                const rem = pendOut - depIn;
+                card.innerHTML = `
+                    <span>${u}</span>
+                    <p class="debts-net summary-balance-neg">${formatCurrency(pendOut)}</p>
+                    <p class="debts-net summary-balance-pos">${formatCurrency(depIn)}</p>
+                    <p class="debts-net ${rem > 0 ? 'summary-balance-neg' : 'summary-balance-pos'}">${formatCurrency(rem)}</p>
+                `;
+            }
             box.appendChild(card);
         });
         if (!box.children.length) {
@@ -1642,6 +1672,8 @@ async function init() {
     activeFilters.year = [currentYear];
     activeFilters.month = [currentMonthName];
     activeFilters.user = configs.titular ? [configs.titular] : [];
+    // Na Receitas o Usuário começa livre: mostra pixs e dinheiro de todos
+    activeFilters.userIncome = [];
     
     // Status padrão: Pendente (mesmo esquema do Titular). Tipo começa vazio (Igual a Conta e Categoria)
     activeFilters.status = ['Pendente'];
