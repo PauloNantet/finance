@@ -1013,6 +1013,11 @@ td:last-child {
   animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+body.modal-open,
+html.modal-open {
+  overflow: hidden;
+}
+
 .settings-header {
   padding: 20px 25px;
   background: var(--bg-tertiary);
@@ -1051,14 +1056,66 @@ td:last-child {
   background: var(--primary-glow);
 }
 
-.settings-grid {
+.settings-layout {
   display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  padding: 20px;
+  gap: 16px;
+  padding: 18px 20px 22px;
+  flex: 1;
+  min-height: 0;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 190px;
+  min-width: 190px;
+}
+
+.settings-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.settings-nav-btn:hover,
+.settings-nav-btn.active {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.settings-grid {
+  display: block;
+  flex: 1;
+  min-width: 0;
   overflow-y: auto;
-  align-items: flex-start;
-  justify-content: center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-active) transparent;
+}
+
+.settings-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.settings-grid::-webkit-scrollbar-thumb {
+  background: var(--border-active);
+  border-radius: 99px;
+}
+
+.settings-grid::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .settings-box {
@@ -1066,13 +1123,16 @@ td:last-child {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 16px;
-  display: flex;
+  display: none;
   flex-direction: column;
   box-shadow: var(--shadow-sm);
-  width: 220px;
-  flex: 0 0 auto;
-  min-width: 220px;
+  width: 100%;
+  min-width: 0;
   transition: all var(--transition-normal);
+}
+
+.settings-box.active {
+  display: flex;
 }
 
 .settings-box:hover {
@@ -1107,8 +1167,6 @@ td:last-child {
   margin: 0 0 15px 0;
   padding: 0;
   flex: 1;
-  max-height: 180px;
-  overflow-y: auto;
   border-radius: var(--radius-sm);
   background: var(--bg-input);
 }
@@ -1891,14 +1949,17 @@ td:last-child {
   .slicer { height: 180px; }
   #slicer-day { width: 100%; }
   .table-container { overflow-x: auto; }
-  .settings-panel { width: 100%; max-height: 100vh; border-radius: 0; }
+  .settings-panel { width: 100%; border-radius: 0; }
   .settings-header { border-radius: 0; }
-  .modal-overlay { align-items: flex-end; }
+  .modal-overlay { align-items: flex-start; padding: 10px 0; }
   .settings-panel { animation: slideUp 0.3s ease-out; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .summary-layout { flex-direction: column; }
   .summary-controls { flex-direction: column; gap: 10px; align-items: flex-start; }
   .debts-layout { grid-template-columns: 1fr; }
   .debts-list { max-height: none; }
+  .settings-layout { flex-direction: column; padding: 12px; }
+  .settings-nav { flex: none; min-width: 0; flex-direction: row; flex-wrap: wrap; }
+  .settings-nav-btn { width: auto; }
 }
 
 /* Mobile pequeno (<=480px) */

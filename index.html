@@ -600,8 +600,18 @@
             <h2>Gerenciar Opções</h2>
             <button id="btn-close-settings" class="btn-close">×</button>
           </div>
-          <div class="settings-grid">
-            <div class="settings-box">
+          <div class="settings-layout">
+            <nav class="settings-nav">
+              <button class="settings-nav-btn active" data-settings="settings-users">👤 Usuários</button>
+              <button class="settings-nav-btn" data-settings="settings-titular">👑 Usuário titular</button>
+              <button class="settings-nav-btn" data-settings="settings-categories">🏷️ Categorias</button>
+              <button class="settings-nav-btn" data-settings="settings-expense">💳 Tipo Despesa</button>
+              <button class="settings-nav-btn" data-settings="settings-income">💰 Tipo Receita</button>
+              <button class="settings-nav-btn" data-settings="settings-status">🔘 Status</button>
+              <button class="settings-nav-btn" data-settings="settings-descriptions">💬 Descrições</button>
+            </nav>
+            <div class="settings-grid">
+            <div id="settings-users" class="settings-box active">
               <div class="box-header">
                 <span class="icon">👤</span>
                 <h3>Usuários</h3>
@@ -621,7 +631,7 @@
                 </button>
               </div>
             </div>
-                        <div class="settings-box">
+            <div id="settings-titular" class="settings-box">
               <div class="box-header">
                 <span class="icon">👑</span>
                 <h3>Usuário Titular</h3>
@@ -642,7 +652,7 @@
                 Este usuário será o foco do Resumo Mensal.
               </p>
             </div>
-            <div class="settings-box">
+            <div id="settings-categories" class="settings-box">
               <div class="box-header">
                 <span class="icon">🏷️</span>
                 <h3>Categorias</h3>
@@ -663,7 +673,7 @@
               </div>
             </div>
 
-            <div class="settings-box">
+            <div id="settings-expense" class="settings-box">
               <div class="box-header">
                 <span class="icon">💳</span>
                 <h3>Tipo Despesa</h3>
@@ -711,7 +721,7 @@
                 </div>
               </div>
             </div>
-            <div class="settings-box">
+            <div id="settings-income" class="settings-box">
               <div class="box-header">
                 <span class="icon">💰</span>
                 <h3>Tipo Receita</h3>
@@ -759,7 +769,7 @@
                 </div>
               </div>
             </div>
-            <div class="settings-box">
+            <div id="settings-status" class="settings-box">
               <div class="box-header">
                 <span class="icon">🔘</span>
                 <h3>Status</h3>
@@ -779,7 +789,7 @@
                 </button>
               </div>
             </div>
-            <div class="settings-box">
+            <div id="settings-descriptions" class="settings-box">
               <div class="box-header">
                 <span class="icon">💬</span>
                 <h3>Descrições</h3>
@@ -798,6 +808,7 @@
                   ＋
                 </button>
               </div>
+            </div>
             </div>
           </div>
         </section>

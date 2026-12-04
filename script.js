@@ -1200,8 +1200,12 @@ function savePaymentIncomeEdit() {
 // --- EVENTS ---
 // Menu de ações rápidas (botões recolhidos no cabeçalho)
 const actionsOverlay = document.getElementById('actions-overlay');
-const closeActions = () => { actionsOverlay.style.display = 'none'; };
-document.getElementById('btn-actions-menu').onclick = () => { actionsOverlay.style.display = 'flex'; };
+function lockPageScroll(locked) {
+  document.body.classList.toggle('modal-open', locked);
+  document.documentElement.classList.toggle('modal-open', locked);
+}
+const closeActions = () => { actionsOverlay.style.display = 'none'; lockPageScroll(false); };
+document.getElementById('btn-actions-menu').onclick = () => { actionsOverlay.style.display = 'flex'; lockPageScroll(true); };
 document.getElementById('btn-close-actions').onclick = closeActions;
 actionsOverlay.onclick = (e) => { if (e.target === actionsOverlay) closeActions(); };
 document.addEventListener('keydown', (e) => {
@@ -1212,8 +1216,30 @@ document.addEventListener('keydown', (e) => {
   if (el) el.addEventListener('click', closeActions);
 });
 
-btnSettings.onclick = () => settingsOverlay.style.display = 'flex';
-btnCloseSettings.onclick = () => settingsOverlay.style.display = 'none';
+const settingsNavBtns = document.querySelectorAll('.settings-nav-btn');
+settingsNavBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    settingsNavBtns.forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.settings-grid .settings-box').forEach(box => {
+      box.classList.toggle('active', box.id === btn.dataset.settings);
+    });
+  });
+});
+
+let settingsSizeLocked = false;
+function lockSettingsSize() {
+  if (settingsSizeLocked) return;
+  const panel = document.getElementById('settings-section');
+  panel.style.width = `${Math.min(panel.offsetWidth, window.innerWidth - 20)}px`;
+  panel.style.height = `${Math.min(panel.offsetHeight, window.innerHeight - 20)}px`;
+  settingsSizeLocked = true;
+}
+btnSettings.onclick = () => {
+  settingsOverlay.style.display = 'flex';
+  lockPageScroll(true);
+  lockSettingsSize();
+};
+btnCloseSettings.onclick = () => { settingsOverlay.style.display = 'none'; lockPageScroll(false); };
 document.getElementById('btn-reset-filters').onclick = resetAllFilters;
 
 // Deslogar: limpa o token e volta para a tela de login
@@ -1222,7 +1248,7 @@ if (btnLogout) btnLogout.onclick = () => {
     localStorage.removeItem('fin_token');
     window.location.href = 'login.html';
 };
-settingsOverlay.onclick = (e) => { if (e.target === settingsOverlay) settingsOverlay.style.display = 'none'; };
+settingsOverlay.onclick = (e) => { if (e.target === settingsOverlay) { settingsOverlay.style.display = 'none'; lockPageScroll(false); } };
 btnSaveDb.onclick = () => {
     const blob = new Blob([JSON.stringify({ transactions, configs }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'finance.json'; a.click();
