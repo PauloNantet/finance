@@ -55,52 +55,12 @@
           </div>
           <div class="header-actions">
             <button
-              id="btn-reset-filters"
-              class="btn-icon"
-              title="Limpar todos os filtros"
+              id="btn-actions-menu"
+              class="btn-icon btn-actions-menu"
+              title="Mais opções"
+              aria-label="Mais opções"
             >
-              🧹
-            </button>
-            <button
-              id="btn-load-db"
-              class="btn-icon"
-              title="Carregar Banco de Dados"
-            >
-              📂
-            </button>
-            <input
-              type="file"
-              id="input-db"
-              accept=".json"
-              style="display: none"
-            />
-            <button
-              id="btn-save-db"
-              class="btn-icon"
-              title="Exportar Banco de Dados (JSON)"
-            >
-              💾
-            </button>
-            <button
-              id="btn-theme"
-              class="btn-icon"
-              title="Alternar Tema"
-            >
-              🌙
-            </button>
-            <button
-              id="btn-settings"
-              class="btn-icon"
-              title="Gerenciar Opções (Categorias, Usuários, etc.)"
-            >
-              ⚙️
-            </button>
-            <button
-              id="btn-logout"
-              class="btn-icon"
-              title="Sair (Deslogar)"
-            >
-              🚪
+              ☰
             </button>
           </div>
         </div>
@@ -569,55 +529,69 @@
       </div>
       <!-- Fim content-summary -->
 
-      <!-- ABA 4: DÍVIDAS -->
+      <!-- ABA 4: CENTRAL DE PENDÊNCIAS -->
       <div id="content-debts" class="tab-content">
-        <section class="summary-section">
-          <div class="summary-controls">
-            <h2>Dívidas dos Usuários</h2>
+        <section class="summary-section debts-center">
+          <div class="debts-center-head">
+            <div>
+              <h2>Central de Pendências</h2>
+              <p>Dívidas pendentes por pessoa — cartão e Pix como origem</p>
+            </div>
             <div class="summary-filters-group">
               <div class="summary-filter">
-                <label>Ano:</label>
-                <select
-                  id="debts-year-select"
-                  onchange="renderDebts()"
-                ></select>
+                <label for="debts-search">Buscar:</label>
+                <input type="text" id="debts-search" placeholder="Nome do usuário" />
               </div>
-              <div class="summary-filter">
-                <label>Mês:</label>
-                <select
-                  id="debts-month-select"
-                  onchange="renderDebts()"
-                ></select>
-              </div>
+              <label class="debts-check">
+                <input type="checkbox" id="debts-only-late" />
+                Só atrasados
+              </label>
             </div>
           </div>
-          <div class="extrato-cards">
-            <div class="extrato-card red"><span>Total a pagar</span><p id="debts-pay">R$ -</p></div>
-            <div class="extrato-card in"><span>Total recebido</span><p id="debts-rec">R$ -</p></div>
-            <div class="extrato-card blue"><span>Total geral</span><p id="debts-total">R$ -</p></div>
-          </div>
-          <div id="debts-users" class="extrato-cards"></div>
-          <div id="debts-user-detail"></div>
-          <div class="summary-layout extrato-layout">
-            <div class="table-container summary-table-container extrato-table-container">
-              <table id="debts-table">
-                <thead>
-                  <tr>
-                    <th>Usuário</th>
-                    <th>Descrição</th>
-                    <th>Tipo</th>
-                    <th>Vence em</th>
-                    <th>Sta</th>
-                    <th>Valor</th>
-                  </tr>
-                </thead>
-                <tbody id="debts-body"></tbody>
-              </table>
-            </div>
+          <div class="extrato-cards" id="debts-kpis"></div>
+          <div class="debts-layout">
+            <div class="debts-list" id="debts-people"></div>
+            <div class="debts-detail" id="debts-detail"></div>
           </div>
         </section>
       </div>
-      <!-- Fim content-debts -->
+
+      <!-- Overlay e Painel de Ações Rápidas (MODAL) -->
+      <div id="actions-overlay" class="modal-overlay" style="display: none">
+        <section class="settings-panel actions-panel">
+          <div class="settings-header">
+            <h2>Ações</h2>
+            <button id="btn-close-actions" class="btn-close">×</button>
+          </div>
+          <div class="actions-grid">
+            <button id="btn-reset-filters" class="action-btn" title="Limpar todos os filtros">
+              <span class="action-icon">🧹</span>
+              <span>Limpar filtros</span>
+            </button>
+            <button id="btn-load-db" class="action-btn" title="Carregar Banco de Dados">
+              <span class="action-icon">📂</span>
+              <span>Carregar dados</span>
+            </button>
+            <button id="btn-save-db" class="action-btn" title="Exportar Banco de Dados (JSON)">
+              <span class="action-icon">💾</span>
+              <span>Exportar dados</span>
+            </button>
+            <button id="btn-theme" class="action-btn" title="Alternar Tema">
+              <span id="theme-icon" class="action-icon">🌙</span>
+              <span>Alternar tema</span>
+            </button>
+            <button id="btn-settings" class="action-btn" title="Gerenciar Opções (Categorias, Usuários, etc.)">
+              <span class="action-icon">⚙️</span>
+              <span>Configurações</span>
+            </button>
+            <button id="btn-logout" class="action-btn" title="Sair (Deslogar)">
+              <span class="action-icon">🚪</span>
+              <span>Sair</span>
+            </button>
+          </div>
+          <input type="file" id="input-db" accept=".json" style="display: none" />
+        </section>
+      </div>
 
       <!-- Overlay e Painel de Configurações (MODAL) -->
       <div id="settings-overlay" class="modal-overlay" style="display: none">

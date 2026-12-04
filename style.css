@@ -371,6 +371,56 @@ body[data-theme="white"] .filter-total strong {
   box-shadow: 0 0 20px var(--primary-glow);
 }
 
+.btn-actions-menu {
+  font-size: 18px;
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.actions-panel {
+  max-width: 420px;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 20px 25px 25px;
+  overflow-y: auto;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-glow);
+  box-shadow: 0 0 18px var(--primary-glow);
+}
+
+.action-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
 /* ── 8. SLICERS (Excel-style Filters) ── */
 .excel-filters {
   display: flex;
@@ -1285,59 +1335,270 @@ td:last-child {
   background: var(--bg-tertiary);
 }
 
-#extrato-table td.text-income,
-#debts-table td.text-income,
-#debts-user-table td.text-income {
+#extrato-table td.text-income {
   color: var(--income-color);
 }
 
-#extrato-table td.text-expense,
-#debts-table td.text-expense,
-#debts-user-table td.text-expense {
+#extrato-table td.text-expense {
   color: var(--expense-color);
 }
 
-.debts-user-card {
+.summary-filter input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: 170px;
+}
+
+.summary-filter input::placeholder {
+  color: var(--text-placeholder);
+  font-weight: 400;
+}
+
+.debts-center-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.debts-center-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-main);
+}
+
+.debts-center-head p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.debts-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
-.debts-user-card.selected {
-  border-color: var(--primary);
-  box-shadow: var(--shadow-glow);
+.debts-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 14px;
+  align-items: start;
 }
 
-#debts-user-table tr.selected td {
+.debts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.debts-person-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.debts-person-card:hover,
+.debts-person-card.selected {
+  border-color: var(--primary);
   background: var(--primary-glow);
 }
 
-#debts-user-detail {
-  margin-bottom: 12px;
+.debts-person-name {
+  font-weight: 700;
 }
 
-#debts-user-detail:empty {
-  margin-bottom: 0;
+.debts-person-card strong {
+  font-size: 1.15rem;
+  color: var(--expense-color);
 }
 
-#debts-table th,
-#debts-table td,
-#debts-user-table th:nth-child(2),
-#debts-user-table td:nth-child(2),
-#debts-user-table th:nth-child(3),
-#debts-user-table td:nth-child(3),
-#debts-user-table th:nth-child(4),
-#debts-user-table td:nth-child(4) {
-  text-align: center !important;
+.debts-person-card strong.ok {
+  color: var(--income-color);
 }
 
-.debts-user-card small {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.7rem;
+.debts-person-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
-.debts-user-card .debts-net {
-  font-size: 1.05rem;
+.debts-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.debts-badge.late {
+  background: rgba(255, 71, 87, 0.15);
+  color: var(--expense-color);
+}
+
+.debts-badge.soon {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+}
+
+.debts-badge.partial {
+  background: var(--primary-glow);
+  color: var(--primary);
+}
+
+.debts-detail {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  min-height: 240px;
+  box-shadow: var(--shadow-sm);
+}
+
+.debts-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.debts-detail-head h3 {
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.debts-detail-head strong {
+  font-size: 1.3rem;
+  color: var(--expense-color);
+}
+
+.debts-detail-filter {
+  margin-bottom: 8px;
+}
+
+.debts-filter-note {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+
+.debts-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.debts-entry-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+
+.debts-entry-table th,
+.debts-entry-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.debts-entry-table th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+.debts-entry-table th:first-child,
+.debts-entry-table td:first-child {
+  width: 28px;
+}
+
+.debts-row-check,
+#debts-select-all {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.debts-entry-table .credit {
+  color: var(--income-color);
+}
+
+.debts-entry-table .debt {
+  color: var(--expense-color);
+}
+
+.debts-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.debts-tools label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.debts-tools input {
+  background: var(--bg-input);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--text-main);
+  font-family: var(--font-family);
+}
+
+.debts-tools button {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.debts-tools button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .summary-filters-group {
@@ -1636,6 +1897,8 @@ td:last-child {
   .settings-panel { animation: slideUp 0.3s ease-out; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .summary-layout { flex-direction: column; }
   .summary-controls { flex-direction: column; gap: 10px; align-items: flex-start; }
+  .debts-layout { grid-template-columns: 1fr; }
+  .debts-list { max-height: none; }
 }
 
 /* Mobile pequeno (<=480px) */

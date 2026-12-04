@@ -30,6 +30,7 @@ const settingsOverlay = document.getElementById('settings-overlay');
 const btnSettings = document.getElementById('btn-settings');
 const btnCloseSettings = document.getElementById('btn-close-settings');
 const btnTheme = document.getElementById('btn-theme');
+const themeIcon = document.getElementById('theme-icon');
 
 // Theme toggle
 btnTheme.addEventListener('click', function() {
@@ -37,16 +38,16 @@ btnTheme.addEventListener('click', function() {
   const next = current === 'white' ? '' : 'white';
   document.body.dataset.theme = next;
   localStorage.setItem('fatura_theme', next || '');
-  btnTheme.textContent = next === 'white' ? '☀️' : '🌙';
+  themeIcon.textContent = next === 'white' ? '☀️' : '🌙';
 });
 
 // Apply saved theme icon on load
 (function() {
   const saved = localStorage.getItem('fatura_theme');
   if (saved) {
-    btnTheme.textContent = saved === 'white' ? '☀️' : '🌙';
+    themeIcon.textContent = saved === 'white' ? '☀️' : '🌙';
   } else {
-    btnTheme.textContent = '🌙';
+    themeIcon.textContent = '🌙';
   }
 })();
 
@@ -1197,6 +1198,20 @@ function savePaymentIncomeEdit() {
 }
 
 // --- EVENTS ---
+// Menu de ações rápidas (botões recolhidos no cabeçalho)
+const actionsOverlay = document.getElementById('actions-overlay');
+const closeActions = () => { actionsOverlay.style.display = 'none'; };
+document.getElementById('btn-actions-menu').onclick = () => { actionsOverlay.style.display = 'flex'; };
+document.getElementById('btn-close-actions').onclick = closeActions;
+actionsOverlay.onclick = (e) => { if (e.target === actionsOverlay) closeActions(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && actionsOverlay.style.display === 'flex') closeActions();
+});
+['btn-reset-filters', 'btn-load-db', 'btn-save-db', 'btn-theme', 'btn-settings', 'btn-logout'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', closeActions);
+});
+
 btnSettings.onclick = () => settingsOverlay.style.display = 'flex';
 btnCloseSettings.onclick = () => settingsOverlay.style.display = 'none';
 document.getElementById('btn-reset-filters').onclick = resetAllFilters;
@@ -1328,196 +1343,246 @@ function switchTab(tab) {
     if (userInc && !userInc.value && configs.titular && [...userInc.options].some(o => o.value === configs.titular)) userInc.value = configs.titular;
 
     if (tab === 'summary') renderSummary();
-    if (tab === 'debts') renderDebts();
+    if (tab === 'debts') renderDebtCenter();
 }
 
-let selectedDebtsUser = null;
-let selectedDebtsPay = null;
-function selectDebtsUser(u) {
-    selectedDebtsUser = (selectedDebtsUser === u) ? null : u;
-    selectedDebtsPay = null;
-    renderDebts();
-}
-function selectDebtsPay(p) {
-    selectedDebtsPay = (selectedDebtsPay === p) ? null : p;
-    renderDebts();
+function fmtDebtDate(s) {
+    return s ? new Date(s + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
 }
 
-function renderDebtsUserDetail() {
-    const el = document.getElementById('debts-user-detail');
-    if (!el) return;
-    el.innerHTML = '';
-    if (!selectedDebtsUser) return;
-
-    const debtsYearSelect = document.getElementById('debts-year-select');
-    const debtsMonthSelect = document.getElementById('debts-month-select');
-    const sy = debtsYearSelect ? debtsYearSelect.value : '';
-    const sm = debtsMonthSelect ? parseInt(debtsMonthSelect.value) : -1;
-    const userName = selectedDebtsUser;
-
-    const byPay = {};
-    transactions.forEach(t => {
-        if (t.type !== 'expense' || t.user !== userName) return;
-        const ref = getReferenceMonth(t.date, t.payment);
-        if (ref.year.toString() !== sy || ref.month !== sm) return;
-        const v = parseFloat(t.amount || 0);
-        const entry = byPay[t.payment] || (byPay[t.payment] = { paid: 0, pend: 0, due: '' });
-        if (t.status === 'Pago') entry.paid += v;
-        else if (t.status === 'Pendente') entry.pend += v;
-        const dd = dueDateStr(t);
-        if (dd && (!entry.due || dd < entry.due)) entry.due = dd;
-    });
-
-    const rows = Object.keys(byPay)
-        .filter(k => byPay[k].paid > 0 || byPay[k].pend > 0)
-        .sort((a, b) => (byPay[a].due < byPay[b].due ? -1 : 1));
-
-    const wrap = document.createElement('div');
-    wrap.className = 'table-container summary-table-container';
-    if (rows.length === 0) {
-        wrap.innerHTML = `<table id="debts-user-table"><tbody><tr><td style="text-align:center;opacity:.6">Sem movimento no mês</td></tr></tbody></table>`;
-    } else {
-        wrap.innerHTML = `
-            <table id="debts-user-table">
-                <thead><tr><th>${userName}</th><th>Vence em</th><th>Pago</th><th>Pendente</th></tr></thead>
-                <tbody>
-                    ${rows.map(k => {
-                        const e = byPay[k];
-                        const venc = e.due ? new Date(e.due + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
-                        return `<tr data-pay="${k}" onclick="selectDebtsPay(this.dataset.pay)" class="${selectedDebtsPay === k ? 'selected' : ''}" style="cursor:pointer">
-                            <td><span class="payment-badge" style="background:${findPaymentCfg(k).color}">${k}</span></td>
-                            <td>${venc}</td>
-                            <td class="text-income">${formatCurrency(e.paid)}</td>
-                            <td class="text-expense">${formatCurrency(e.pend)}</td>
-                        </tr>`;
-                    }).join('')}
-                </tbody>
-            </table>`;
-    }
-    el.appendChild(wrap);
+function daysUntilDebt(s) {
+    if (!s) return null;
+    const due = new Date(s + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((due - today) / 86400000);
 }
 
-function renderDebts() {
-    const debtsYearSelect = document.getElementById('debts-year-select');
-    const debtsMonthSelect = document.getElementById('debts-month-select');
-    const selectedYear = debtsYearSelect ? debtsYearSelect.value : '';
-    const selectedMonthIdx = debtsMonthSelect ? parseInt(debtsMonthSelect.value) : -1;
-
-    // Pendentes do mês de referência selecionado (mês do vencimento)
-    const pend = transactions.filter(t => {
-        if (t.status !== 'Pendente') return false;
-        const ref = getReferenceMonth(t.date, t.payment);
-        return ref.year.toString() === selectedYear && ref.month === selectedMonthIdx;
-    });
-    // Totais do mês (despesas): a pagar = pendente (azul), recebido = pago (verde), saldo = resta (vermelho)
-    let payPend = 0, payPaid = 0;
-    transactions.forEach(t => {
-        if (t.type !== 'expense') return;
-        const ref = getReferenceMonth(t.date, t.payment);
-        if (ref.year.toString() !== selectedYear || ref.month !== selectedMonthIdx) return;
-        const v = parseFloat(t.amount || 0);
-        if (t.status === 'Pendente') payPend += v;
-        else if (t.status === 'Pago') payPaid += v;
-    });
-
-    const elPay = document.getElementById('debts-pay');
-    const elRec = document.getElementById('debts-rec');
-    const elTotal = document.getElementById('debts-total');
-    if (elPay) elPay.textContent = formatCurrency(payPend);
-    if (elRec) elRec.textContent = formatCurrency(payPaid);
-    if (elTotal) elTotal.textContent = formatCurrency(payPend + payPaid);
-
-    // Cards por usuário: Pago (verde) + Pendente (vermelho) do mês
-    const box = document.getElementById('debts-users');
-    if (box) {
-        box.innerHTML = '';
-        const debtsYearSelect = document.getElementById('debts-year-select');
-        const debtsMonthSelect = document.getElementById('debts-month-select');
-        const sy = debtsYearSelect ? debtsYearSelect.value : '';
-        const sm = debtsMonthSelect ? parseInt(debtsMonthSelect.value) : -1;
-        const inMonth = (t) => {
-            const ref = getReferenceMonth(t.date, t.payment);
-            return ref.year.toString() === sy && ref.month === sm;
+function getDebtRecords() {
+    const names = new Set([...(configs.user || []), ...transactions.map(t => t.user).filter(Boolean)]);
+    return [...names].map(user => {
+        const debts = transactions.filter(t => t.type === 'expense' && t.status === 'Pendente' && t.user === user);
+        const debtTotal = debts.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+        const dues = debts.map(t => dueDateStr(t)).filter(Boolean).sort();
+        return {
+            user,
+            debts,
+            balance: debtTotal,
+            oldestDue: dues[0] || '',
+            days: dues.length ? daysUntilDebt(dues[0]) : null
         };
-        configs.user.forEach(u => {
-            let paidOut = 0, pendOut = 0, depIn = 0;
-            transactions.forEach(t => {
-                const v = parseFloat(t.amount || 0);
-                if (t.type === 'income' && t.user === u) { depIn += v; return; }
-                if (t.type !== 'expense' || t.user !== u || !inMonth(t)) return;
-                if (t.status === 'Pago') paidOut += v;
-                else if (t.status === 'Pendente') pendOut += v;
-            });
-            if (paidOut <= 0 && pendOut <= 0) return;
-            const card = document.createElement('div');
-            card.className = 'extrato-card debts-user-card' + (selectedDebtsUser === u ? ' selected' : '');
-            card.onclick = () => selectDebtsUser(u);
-            if (u === configs.titular) {
-                // Titular: mantém o comportamento antigo (pago / pendente do mês)
-                card.innerHTML = `
-                    <span>${u}</span>
-                    <p class="debts-net summary-balance-pos">${formatCurrency(paidOut)}</p>
-                    <p class="debts-net summary-balance-neg">${formatCurrency(pendOut)}</p>
-                `;
-            } else {
-                // Terceiros: dívida do mês, total de pixs recebidos e o que falta pagar
-                const rem = pendOut - depIn;
-                card.innerHTML = `
-                    <span>${u}</span>
-                    <p class="debts-net summary-balance-neg">${formatCurrency(pendOut)}</p>
-                    <p class="debts-net summary-balance-pos">${formatCurrency(depIn)}</p>
-                    <p class="debts-net ${rem > 0 ? 'summary-balance-neg' : 'summary-balance-pos'}">${formatCurrency(rem)}</p>
-                `;
-            }
-            box.appendChild(card);
-        });
-        if (!box.children.length) {
-            box.innerHTML = '<p style="opacity:.6">Nenhuma movimentação no mês.</p>';
-        }
-    }
+    }).filter(r => r.debts.length > 0);
+}
 
-    // Bloco do usuário clicado: por conta, pago + pendente, ordem de vencimento
-    renderDebtsUserDetail();
+let selectedDebtor = null;
+let debtUrgentOnly = false;
+const selectedDebtIds = new Set();
 
-    // Detalhe: todas do mês (pendentes + pagas), ordenado por vencimento
-    const body = document.getElementById('debts-body');
-    if (!body) return;
-    body.innerHTML = '';
-    const all = transactions.filter(t => {
-        if (t.type !== 'expense') return false;
-        const ref = getReferenceMonth(t.date, t.payment);
-        if (ref.year.toString() !== selectedYear || ref.month !== selectedMonthIdx) return false;
-        if (selectedDebtsUser && t.user !== selectedDebtsUser) return false;
-        if (selectedDebtsPay && t.payment !== selectedDebtsPay) return false;
-        return true;
+function renderDebtKpis(records) {
+    const debtors = records.filter(r => r.balance > 0.005);
+    const total = debtors.reduce((s, r) => s + r.balance, 0);
+    const late = debtors.filter(r => r.days !== null && r.days < 0).length;
+    const biggest = debtors.reduce((m, r) => Math.max(m, r.balance), 0);
+    document.getElementById('debts-kpis').innerHTML = `
+        <div class="extrato-card red"><span>Total a receber</span><p>${formatCurrency(total)}</p></div>
+        <div class="extrato-card blue"><span>Pessoas devendo</span><p>${debtors.length}</p></div>
+        <div class="extrato-card red"><span>Atrasados</span><p>${late}</p></div>
+        <div class="extrato-card in"><span>Maior dívida</span><p>${formatCurrency(biggest)}</p></div>
+    `;
+}
+
+function debtBadge(r) {
+    if (r.days === null) return '';
+    if (r.days < 0) return `<span class="debts-badge late">Atrasado ${-r.days}d</span>`;
+    if (r.days <= 3) return `<span class="debts-badge soon">${r.days === 0 ? 'Vence hoje' : 'Vence em ' + r.days + 'd'}</span>`;
+    return '';
+}
+
+function renderDebtPeople(records) {
+    const box = document.getElementById('debts-people');
+    const term = document.getElementById('debts-search').value.trim().toLowerCase();
+    const onlyLate = document.getElementById('debts-only-late').checked;
+    const debtors = records
+        .filter(r => r.balance > 0.005)
+        .filter(r => !term || r.user.toLowerCase().includes(term))
+        .filter(r => !onlyLate || (r.days !== null && r.days < 0))
+        .sort((a, b) => (a.oldestDue || '9999').localeCompare(b.oldestDue || '9999') || b.balance - a.balance);
+    box.innerHTML = '';
+    debtors.forEach(r => {
+        const card = document.createElement('button');
+        card.className = 'debts-person-card' + (selectedDebtor === r.user ? ' selected' : '');
+        const extra = [
+            debtBadge(r),
+            r.user === configs.titular ? '<span class="debts-badge partial">Titular</span>' : ''
+        ].join(' ');
+        card.innerHTML = `
+            <span class="debts-person-name">${r.user}</span>
+            <strong class="${r.balance > 0 ? '' : 'ok'}">${formatCurrency(r.balance)}</strong>
+            <span class="debts-person-meta">${r.debts.length} pendência(s)${extra ? ' · ' + extra : ''}</span>
+        `;
+        card.onclick = () => { selectedDebtor = r.user; selectedDebtIds.clear(); renderDebtCenter(); };
+        box.appendChild(card);
     });
-    all.sort((a, b) => {
-        const da = dueDateStr(a), db = dueDateStr(b);
-        if (da < db) return -1;
-        if (da > db) return 1;
-        return 0;
+    if (!debtors.length) box.innerHTML = '<p class="debts-empty">Nenhuma pendência encontrada.</p>';
+}
+
+function getShownDebts(r) {
+    if (!debtUrgentOnly) return r.debts;
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    return r.debts.filter(t => {
+        const due = dueDateStr(t) || t.date || '';
+        const days = daysUntilDebt(due);
+        return days !== null && (days <= 3 || due.slice(0, 7) === currentMonth);
     });
-    if (all.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" style="text-align:center;opacity:.6">Nada no mês</td></tr>';
+}
+
+function renderDebtDetail(records) {
+    const box = document.getElementById('debts-detail');
+    const r = records.find(x => x.user === selectedDebtor);
+    if (!r) {
+        selectedDebtor = null;
+        box.innerHTML = '<p class="debts-empty">Selecione uma pessoa para ver as pendências.</p>';
         return;
     }
-    all.forEach(t => {
-        const due = dueDateStr(t);
-        const venc = due ? new Date(due + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
-        const isIn = t.type === 'income';
-        const tr = document.createElement('tr');
-        if (t.status === 'Pago') tr.classList.add('row-pago');
-        tr.innerHTML = `
-            <td>${t.user}</td>
-            <td>${t.description}</td>
-            <td><span class="payment-badge" style="background:${findPaymentCfg(t.payment).color}">${t.payment}</span></td>
-            <td>${venc}</td>
-            <td><span class="status-badge ${t.status === 'Pago' ? 'status-pago' : 'status-pendente'}">${t.status}</span></td>
-            <td class="${isIn ? 'text-income' : 'text-expense'}">${isIn ? '+' : '-'} ${formatCurrency(parseFloat(t.amount || 0))}</td>
-        `;
-        body.appendChild(tr);
-    });
+    const shownDebts = getShownDebts(r);
+    const entries = shownDebts.map(t => ({ t, date: dueDateStr(t) || t.date }))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    let running = 0;
+    const rows = entries.map(e => {
+        const amount = parseFloat(e.t.amount || 0);
+        running += amount;
+        return `<tr>
+            <td><input type="checkbox" class="debts-row-check" data-id="${e.t.id}" ${selectedDebtIds.has(e.t.id) ? 'checked' : ''} /></td>
+            <td>${fmtDebtDate(e.date)}</td>
+            <td>${e.t.description}</td>
+            <td><span class="payment-badge" style="background:${findPaymentCfg(e.t.payment).color}">${e.t.payment || '-'}</span></td>
+            <td class="debt">- ${formatCurrency(amount)}</td>
+            <td class="debt">${formatCurrency(running)}</td>
+        </tr>`;
+    }).join('');
+    const urgentTotal = shownDebts.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+    const allSelected = shownDebts.length > 0 && shownDebts.every(t => selectedDebtIds.has(t.id));
+    const selectedCount = shownDebts.filter(t => selectedDebtIds.has(t.id)).length;
+    const shownBalance = debtUrgentOnly ? running : r.balance;
+    const note = debtUrgentOnly
+        ? `<p class="debts-filter-note">${shownDebts.length} pendência(s) urgente(s) · total: ${formatCurrency(urgentTotal)}</p>`
+        : '';
+    box.innerHTML = `
+        <div class="debts-detail-head">
+            <div><h3>${r.user}</h3>${debtBadge(r)}</div>
+            <div><span>Saldo em aberto</span> <strong>${formatCurrency(shownBalance)}</strong></div>
+        </div>
+        <label class="debts-check debts-detail-filter">
+            <input type="checkbox" id="debts-detail-urgent" ${debtUrgentOnly ? 'checked' : ''} />
+            Só urgentes (atrasadas, do mês e até 3 dias)
+        </label>
+        ${note}
+        <div class="table-container">
+        <table class="debts-entry-table">
+            <thead><tr><th><input type="checkbox" id="debts-select-all" ${allSelected ? 'checked' : ''} title="Selecionar todas" /></th><th>Data</th><th>Descrição</th><th>Origem</th><th>Valor</th><th>Saldo</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="6" style="text-align:center">${debtUrgentOnly ? 'Nenhuma pendência urgente' : 'Sem movimentação'}</td></tr>`}</tbody>
+        </table>
+        </div>
+        <div class="debts-tools">
+            <button id="btn-debt-copy">${selectedCount ? `Copiar ${selectedCount} selecionada(s)` : 'Copiar cobrança'}</button>
+            ${selectedCount ? '<button id="btn-debt-clear-selection">Limpar seleção</button>' : ''}
+        </div>
+    `;
 }
+
+function renderDebtCenter() {
+    const records = getDebtRecords();
+    renderDebtKpis(records);
+    renderDebtPeople(records);
+    renderDebtDetail(records);
+}
+
+function buildDebtMessage(r) {
+    const shown = getShownDebts(r);
+    const picked = selectedDebtIds.size ? shown.filter(t => selectedDebtIds.has(t.id)) : shown;
+    if (!picked.length) return '';
+    const months = new Map();
+    picked.forEach(t => {
+        const due = dueDateStr(t) || t.date || '';
+        const ym = due.slice(0, 7);
+        if (!months.has(ym)) months.set(ym, new Map());
+        const cards = months.get(ym);
+        const key = `${due}|${t.payment || '-'}`;
+        if (!cards.has(key)) cards.set(key, { due, payment: t.payment || '-', items: [] });
+        cards.get(key).items.push(t);
+    });
+    const blocks = [...months.keys()].sort().map(ym => {
+        const label = `${monthNames[parseInt(ym.slice(5, 7), 10) - 1]}/${ym.slice(0, 4)}`;
+        let monthTotal = 0;
+        const cards = [...months.get(ym).values()]
+            .sort((a, b) => a.due.localeCompare(b.due) || a.payment.localeCompare(b.payment))
+            .map(g => {
+                const sub = g.items.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+                monthTotal += sub;
+                const lines = g.items.map(t => `  • ${t.description}: ${formatCurrency(t.amount)}`).join('\n');
+                return `- ${g.payment} — venc. ${fmtDebtDate(g.due)}\n${lines}\n  Subtotal: ${formatCurrency(sub)}`;
+            });
+        return `${label}\n${cards.join('\n\n')}\n\nTotal ${label}: ${formatCurrency(monthTotal)}`;
+    });
+    const total = picked.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+    return `Olá, ${r.user}!\n\nSegue a cobrança em aberto:\n\n${blocks.join('\n\n')}\n\nTotal geral: ${formatCurrency(total)}`;
+}
+
+const debtsDetailEl = document.getElementById('debts-detail');
+debtsDetailEl.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-debt-copy')) {
+        const r = getDebtRecords().find(x => x.user === selectedDebtor);
+        if (!r) return;
+        const msg = buildDebtMessage(r);
+        if (!msg) return;
+        const btn = e.target.closest('#btn-debt-copy');
+        const label = btn.textContent;
+        const copied = () => { btn.textContent = 'Copiado!'; setTimeout(() => { btn.textContent = label; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(copied).catch(() => {});
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); copied(); } catch (err) {}
+            document.body.removeChild(ta);
+        }
+        return;
+    }
+    if (e.target.closest('#btn-debt-clear-selection')) {
+        selectedDebtIds.clear();
+        renderDebtDetail(getDebtRecords());
+    }
+});
+
+debtsDetailEl.addEventListener('change', (e) => {
+    const rowCheck = e.target.closest('.debts-row-check');
+    if (rowCheck) {
+        if (rowCheck.checked) selectedDebtIds.add(rowCheck.dataset.id);
+        else selectedDebtIds.delete(rowCheck.dataset.id);
+        renderDebtDetail(getDebtRecords());
+        return;
+    }
+    if (e.target.id === 'debts-select-all') {
+        const r = getDebtRecords().find(x => x.user === selectedDebtor);
+        if (r) getShownDebts(r).forEach(t => {
+            if (e.target.checked) selectedDebtIds.add(t.id);
+            else selectedDebtIds.delete(t.id);
+        });
+        renderDebtDetail(getDebtRecords());
+        return;
+    }
+    if (e.target.id === 'debts-detail-urgent') {
+        debtUrgentOnly = e.target.checked;
+        selectedDebtIds.clear();
+        renderDebtDetail(getDebtRecords());
+    }
+});
+
+document.getElementById('debts-search').addEventListener('input', () => renderDebtPeople(getDebtRecords()));
+document.getElementById('debts-only-late').addEventListener('change', () => renderDebtPeople(getDebtRecords()));
 
 function refKey(ref) { return ref.year * 100 + ref.month; }
 
@@ -1708,18 +1773,6 @@ async function init() {
     summaryYearSelect.value = currentYear;
     summaryMonthSelect.value = currentMonthIdx;
 
-    // Mesmos seletores na aba Dívidas
-    const debtsYearSelect = document.getElementById('debts-year-select');
-    const debtsMonthSelect = document.getElementById('debts-month-select');
-    if (debtsYearSelect) {
-        debtsYearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-        debtsYearSelect.value = currentYear;
-    }
-    if (debtsMonthSelect) {
-        debtsMonthSelect.innerHTML = monthNames.map((m, i) => `<option value="${i}">${m}</option>`).join('');
-        debtsMonthSelect.value = currentMonthIdx;
-    }
-    
     updateUI();
     setupDescAutocomplete();
     // Estado inicial: aba Resumo primeiro
