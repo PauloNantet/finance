@@ -129,10 +129,12 @@ function findPaymentCfg(name) {
 function setTitular(val) {
     console.log('Definindo titular como:', val);
     configs.titular = val;
+    renderTitularOptions();
     const uInc = document.getElementById('user-income');
     if (uInc && val) uInc.value = val;
     saveToServer().then(() => {
         console.log('Titular salvo com sucesso!');
+        populateSelects();
         if (document.getElementById('content-summary').classList.contains('active')) {
             renderSummary();
         }
@@ -716,7 +718,7 @@ function buildTxRow(t) {
             <td class="actions-cell">
                 <button class="btn-action btn-toggle" onclick="toggleStatus('${t.id}')" title="Alterar Status">✅</button>
                 <button class="btn-action btn-edit" onclick="editTransaction('${t.id}')" title="Editar">✏️</button>
-                <button class="btn-action btn-delete" onclick="removeTransaction('${t.id}')" title="Excluir">🗑️</button>
+                <button class="btn-action btn-delete" onclick="removeTransaction('${t.id}')" title="${t.status === 'Pago' ? 'Excluir' : 'Só é possível excluir lançamentos pagos'}" ${t.status === 'Pago' ? '' : 'disabled'}>🗑️</button>
             </td>
         `;
     }
@@ -795,7 +797,16 @@ function updateUI() {
 }
 
 // --- CONFIGS ---
+function sortConfigLists() {
+    ['user', 'category', 'descriptions'].forEach(key => {
+        if (Array.isArray(configs[key])) {
+            configs[key].sort((a, b) => String(a).localeCompare(String(b), 'pt-BR', { sensitivity: 'base' }));
+        }
+    });
+}
+
 function populateSelects() {
+    sortConfigLists();
     const fill = (el, list, addEmpty = false) => {
         if (!el) return;
         el.innerHTML = '';
@@ -834,10 +845,7 @@ function populateSelects() {
     fill(selectPaymentIncome, configs.paymentIncome);
     fill(selectStatusIncome, configs.status);
     
-    // Popular o seletor de titular
-    const selectTitular = document.getElementById('select-titular');
-    fill(selectTitular, configs.user, true);
-    if (configs.titular) selectTitular.value = configs.titular;
+    renderTitularOptions();
     
     renderSettingsList('category', 'list-categories');
     renderSettingsList('user', 'list-users');
@@ -849,6 +857,31 @@ function populateSelects() {
     // Sincroniza Data Pagto com o Sta atual (ex: já vem Pago mas o campo nascia desabilitado)
     togglePaymentDateInput('');
     togglePaymentDateInput('-income');
+}
+
+function renderTitularOptions() {
+    const current = document.getElementById('titular-current');
+    const box = document.getElementById('titular-options');
+    if (!current || !box) return;
+    current.textContent = configs.titular || 'Selecione...';
+    box.innerHTML = '';
+    (configs.user || []).forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCurrent = u === configs.titular;
+        btn.className = 'titular-option' + (isCurrent ? ' selected' : '');
+        btn.textContent = isCurrent ? `✓ ${u}` : u;
+        btn.onclick = () => {
+            setTitular(u);
+            box.style.display = 'none';
+        };
+        box.appendChild(btn);
+    });
+}
+
+function toggleTitularOptions() {
+    const box = document.getElementById('titular-options');
+    if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
 }
 
 function renderSettingsList(type, id) {
@@ -881,6 +914,7 @@ function addConfig(type, id) {
     const val = document.getElementById(id).value.trim();
     if (val && !configs[type].includes(val)) {
         configs[type].push(val);
+        sortConfigLists();
         saveToServer(); populateSelects(); updateUI();
         document.getElementById(id).value = '';
     }
@@ -922,6 +956,11 @@ function toggleStatus(id) {
 }
 
 function removeTransaction(id) {
+    const tx = transactions.find(x => x.id === id);
+    if (!tx || tx.status !== 'Pago') {
+        alert('Só é possível excluir lançamentos com status Pago.');
+        return;
+    }
     transactions = transactions.filter(x => x.id !== id);
     saveToServer(); updateUI();
 }
@@ -1199,17 +1238,26 @@ function savePaymentIncomeEdit() {
 
 // --- EVENTS ---
 // Menu de ações rápidas (botões recolhidos no cabeçalho)
-const actionsOverlay = document.getElementById('actions-overlay');
+const actionsPanel = document.getElementById('actions-panel');
 function lockPageScroll(locked) {
   document.body.classList.toggle('modal-open', locked);
   document.documentElement.classList.toggle('modal-open', locked);
 }
-const closeActions = () => { actionsOverlay.style.display = 'none'; lockPageScroll(false); };
-document.getElementById('btn-actions-menu').onclick = () => { actionsOverlay.style.display = 'flex'; lockPageScroll(true); };
+const closeActions = () => { actionsPanel.style.display = 'none'; };
+document.getElementById('btn-actions-menu').onclick = (e) => {
+  e.stopPropagation();
+  actionsPanel.style.display = actionsPanel.style.display === 'block' ? 'none' : 'block';
+};
 document.getElementById('btn-close-actions').onclick = closeActions;
-actionsOverlay.onclick = (e) => { if (e.target === actionsOverlay) closeActions(); };
+document.addEventListener('click', (e) => {
+  if (actionsPanel.style.display === 'block' && !e.target.closest('.header-actions')) closeActions();
+  const titularBox = document.getElementById('titular-options');
+  if (titularBox && titularBox.style.display === 'block' && !e.target.closest('.titular-select')) {
+    titularBox.style.display = 'none';
+  }
+});
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && actionsOverlay.style.display === 'flex') closeActions();
+  if (e.key === 'Escape' && actionsPanel.style.display === 'block') closeActions();
 });
 ['btn-reset-filters', 'btn-load-db', 'btn-save-db', 'btn-theme', 'btn-settings', 'btn-logout'].forEach((id) => {
   const el = document.getElementById(id);
@@ -1263,6 +1311,7 @@ inputDb.onchange = e => {
         configs = { ...configs, ...(d.configs || {}) };
         configs.payment = migratePayments(configs.payment);
         configs.paymentIncome = migratePayments(configs.paymentIncome);
+        sortConfigLists();
         saveToServer(); populateSelects(); updateUI();
     };
     reader.readAsText(e.target.files[0]);
@@ -1327,7 +1376,8 @@ function addTransactionFromForm(suffix, fixedType) {
     document.getElementById('date' + suffix).value = '';
     document.getElementById('vezes' + suffix).value = '1';
     const pdEl = document.getElementById('payment-date' + suffix);
-    if (pdEl) { pdEl.value = ''; pdEl.disabled = true; }
+    if (pdEl) pdEl.value = '';
+    togglePaymentDateInput(suffix);
     const mdEl = document.getElementById('month-display' + suffix);
     if (mdEl) mdEl.value = '';
 }
@@ -1347,7 +1397,7 @@ function switchTab(tab) {
 
     // Total filtrado do header só faz sentido onde há slicers (Receitas/Despesas)
     const filterTotal = document.getElementById('filter-total');
-    if (filterTotal) filterTotal.style.display = (tab === 'summary' || tab === 'debts') ? 'none' : 'flex';
+    if (filterTotal) filterTotal.style.visibility = (tab === 'summary' || tab === 'debts') ? 'hidden' : 'visible';
     if (tab !== 'summary') updateUI();
 
     // Slicers de tipo: só o relevante por aba (Categoria e Usuário valem para ambas)
@@ -1612,14 +1662,10 @@ document.getElementById('debts-only-late').addEventListener('change', () => rend
 
 function refKey(ref) { return ref.year * 100 + ref.month; }
 
-// Data efetiva do extrato: pagamento (só Pago entra) com fallback para lançamento
-function effDateStr(t) { return t.paymentDate || t.date || ''; }
 function effKey(t) {
-    const s = effDateStr(t);
-    if (!s || s.length < 7) return 0;
-    const y = parseInt(s.slice(0, 4));
-    const m = parseInt(s.slice(5, 7)) - 1;
-    return y * 100 + m;
+    if (!t.date) return 0;
+    const ref = getReferenceMonth(t.date, t.payment);
+    return ref.month < 0 ? 0 : refKey(ref);
 }
 
 function renderSummaryPart(suffix, matchUser) {
@@ -1633,33 +1679,18 @@ function renderSummaryPart(suffix, matchUser) {
     const elIn = document.getElementById('sum-in' + suffix);
     const elOut = document.getElementById('sum-out' + suffix);
     const elCur = document.getElementById('sum-cur' + suffix);
-    const extratoBody = document.getElementById('extrato-body' + suffix);
-    const pendBody = document.getElementById('pend-body' + suffix);
-    if (!extratoBody || !pendBody) return;
-
-    // Só Pago mexe no saldo
     const signed = (t) => (t.type === 'income' ? 1 : -1) * parseFloat(t.amount || 0);
 
-    // Saldo anterior: tudo Pago com data de pagamento anterior ao mês selecionado
     let prev = 0;
     transactions.forEach(t => {
-        if (t.status !== 'Pago' || !matchUser(t)) return;
+        if (!matchUser(t)) return;
         if (effKey(t) < selKey) prev += signed(t);
     });
 
-    // Movimentações Pago do mês, em ordem de data de pagamento
-    const monthPaid = transactions.filter(t => {
-        if (t.status !== 'Pago' || !matchUser(t)) return false;
-        return effKey(t) === selKey;
-    }).sort((a, b) => {
-        const ea = effDateStr(a), eb = effDateStr(b);
-        if (ea < eb) return -1;
-        if (ea > eb) return 1;
-        return (a.description || '') < (b.description || '') ? -1 : 1;
-    });
-
     let entradas = 0, saidas = 0;
-    monthPaid.forEach(t => {
+    transactions.forEach(t => {
+        if (!matchUser(t)) return;
+        if (effKey(t) !== selKey) return;
         const v = parseFloat(t.amount || 0);
         if (t.type === 'income') entradas += v; else saidas += v;
     });
@@ -1673,71 +1704,118 @@ function renderSummaryPart(suffix, matchUser) {
         elCur.className = cur >= 0 ? 'summary-balance-pos' : 'summary-balance-neg';
     }
 
-    // Extrato com saldo progressivo
-    extratoBody.innerHTML = '';
-    const firstDay = `01/${String(selectedMonthIdx + 1).padStart(2, '0')}/${selectedYear}`;
+}
 
-    // Saldo após calculado em ordem cronológica, exibição com mais recentes no topo
-    const withBal = [];
-    let running = prev;
-    monthPaid.forEach(t => {
-        running += signed(t);
-        withBal.push({ t, bal: running });
+function summaryStatsFor(year, monthIdx, matchUser) {
+    const key = year * 100 + monthIdx;
+    let inSum = 0, outSum = 0;
+    transactions.forEach(t => {
+        if (!matchUser(t)) return;
+        if (effKey(t) !== key) return;
+        const v = parseFloat(t.amount || 0);
+        if (t.type === 'income') inSum += v; else outSum += v;
     });
-    if (withBal.length === 0) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="5" style="text-align:center;opacity:.6">Sem movimentações pagas neste mês</td>`;
-        extratoBody.appendChild(tr);
-    }
-    withBal.reverse().forEach(({ t, bal }) => {
-        const d = new Date(effDateStr(t) + 'T00:00:00').toLocaleDateString('pt-BR');
-        const isIn = t.type === 'income';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${d}</td>
-            <td>${t.description}</td>
-            <td><span class="payment-badge" style="background:${findPaymentCfg(t.payment).color}">${t.payment}</span></td>
-            <td class="${isIn ? 'text-income' : 'text-expense'}">${isIn ? '+' : '-'} ${formatCurrency(parseFloat(t.amount || 0))}</td>
-            <td>${formatCurrency(bal)}</td>
-        `;
-        extratoBody.appendChild(tr);
-    });
+    return { inSum, outSum, net: inSum - outSum };
+}
 
-    // Saldo anterior: primeiro lançamento cronológico = última linha
-    const tr0 = document.createElement('tr');
-    tr0.className = 'extrato-prev-row';
-    tr0.innerHTML = `<td>${firstDay}</td><td>Saldo anterior</td><td>-</td><td>-</td><td>${formatCurrency(prev)}</td>`;
-    extratoBody.appendChild(tr0);
-
-    // Pendentes do mês (não entram no saldo), ordenados por vencimento
-    const pendTx = transactions.filter(t => {
-        if (t.status !== 'Pendente' || !matchUser(t)) return false;
-        const ref = getReferenceMonth(t.date, t.payment);
-        return ref.year.toString() === selectedYear && ref.month === selectedMonthIdx;
-    }).sort((a, b) => {
-        const da = dueDateStr(a), db = dueDateStr(b);
-        if (da < db) return -1;
-        if (da > db) return 1;
-        return 0;
+function summaryBalanceUpTo(year, monthIdx, matchUser) {
+    const key = year * 100 + monthIdx;
+    let balance = 0;
+    transactions.forEach(t => {
+        if (!matchUser(t)) return;
+        if (effKey(t) > key) return;
+        balance += (t.type === 'income' ? 1 : -1) * parseFloat(t.amount || 0);
     });
+    return balance;
+}
 
-    pendBody.innerHTML = '';
-    if (pendTx.length === 0) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="2" style="text-align:center;opacity:.6">Nada pendente</td>`;
-        pendBody.appendChild(tr);
-    }
-    pendTx.forEach(t => {
-        const due = dueDateStr(t);
-        const venc = due ? new Date(due + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
-        const isIn = t.type === 'income';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${t.description} <span style="opacity:.55">· ${t.payment} · vence ${venc}</span></td>
-            <td class="${isIn ? 'text-income' : 'text-expense'}">${isIn ? '+' : '-'} ${formatCurrency(parseFloat(t.amount || 0))}</td>
-        `;
-        pendBody.appendChild(tr);
+function renderMonthsTimeline(year, monthIdx, matchAll) {
+    const box = document.getElementById('months-list');
+    if (!box) return;
+    box.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'month-year';
+    head.textContent = year;
+    box.appendChild(head);
+    monthNames.forEach((name, i) => {
+        const s = summaryStatsFor(year, i, matchAll);
+        const btn = document.createElement('button');
+        btn.className = 'month-item' + (i === monthIdx ? ' active' : '');
+        btn.innerHTML = `<strong>${name.slice(0, 3)} · ${s.net >= 0 ? '+' : '-'} ${formatCurrency(Math.abs(s.net))}</strong>
+            <small class="${s.net >= 0 ? 'net-pos' : 'net-neg'}">↑ ${formatCurrency(s.inSum)} · ↓ ${formatCurrency(s.outSum)}</small>`;
+        btn.onclick = () => {
+            document.getElementById('summary-month-select').value = String(i);
+            renderSummary();
+        };
+        box.appendChild(btn);
     });
+}
+
+function compactValue(v) {
+    const n = Number(v) || 0;
+    if (Math.abs(n) >= 1000) return `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k`;
+    return Math.round(n).toLocaleString('pt-BR');
+}
+
+function renderSummaryBars(year, monthIdx, matchUser) {
+    const box = document.getElementById('summary-bars');
+    if (!box) return;
+    const data = monthNames.map((_, i) => summaryStatsFor(year, i, matchUser));
+    const max = Math.max(1, ...data.flatMap(d => [d.inSum, d.outSum]));
+    box.innerHTML = data.map((d, i) => `
+        <div class="bar-group ${i === monthIdx ? 'active' : ''}" title="${monthNames[i]} · entradas ${formatCurrency(d.inSum)} · saídas ${formatCurrency(d.outSum)}">
+            <div class="bars">
+                <div class="bar-in" style="height:${(d.inSum / max) * 100}%"></div>
+                <div class="bar-out" style="height:${(d.outSum / max) * 100}%"></div>
+            </div>
+            <span>${i + 1}</span>
+            <span class="bar-val ${d.net >= 0 ? 'net-pos' : 'net-neg'}">${d.net >= 0 ? '+' : '-'}${compactValue(Math.abs(d.net))}</span>
+        </div>`).join('');
+}
+
+function renderSummaryLine(year, monthIdx, matchUser) {
+    const box = document.getElementById('summary-line');
+    if (!box) return;
+    const values = monthNames.map((_, i) => summaryBalanceUpTo(year, i, matchUser));
+    const min = Math.min(0, ...values);
+    const max = Math.max(0, ...values);
+    const span = max - min || 1;
+    const points = values.map((v, i) => ({
+        x: 10 + i * 580 / 11,
+        y: 112 - ((v - min) / span) * 100
+    }));
+    const line = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const active = points[monthIdx];
+    const zeroY = 112 - ((0 - min) / span) * 100;
+    box.innerHTML = `<svg viewBox="0 0 600 130" preserveAspectRatio="none">
+        <line x1="0" y1="${zeroY}" x2="600" y2="${zeroY}" stroke="var(--border-color)" stroke-width="1" />
+        <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke" />
+        <circle cx="${active.x}" cy="${active.y}" r="4" fill="var(--primary)" />
+        <text x="${active.x}" y="${Math.max(12, active.y - 9)}" fill="var(--primary)" font-size="11" text-anchor="middle">${compactValue(values[monthIdx])}</text>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--text-secondary)">
+        <span>${formatCurrency(min)}</span><span>${formatCurrency(max)}</span>
+    </div>`;
+}
+
+function renderSummaryCategories(year, monthIdx, matchUser) {
+    const box = document.getElementById('summary-categories');
+    if (!box) return;
+    const byCat = {};
+    transactions.forEach(t => {
+        if (t.type !== 'expense' || !matchUser(t)) return;
+        if (effKey(t) !== year * 100 + monthIdx) return;
+        const cat = t.category || 'Sem categoria';
+        byCat[cat] = (byCat[cat] || 0) + parseFloat(t.amount || 0);
+    });
+    const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const max = rows.length ? rows[0][1] : 1;
+    box.innerHTML = rows.length ? rows.map(([cat, v]) => `
+        <div class="category-row">
+            <span title="${cat}">${cat}</span>
+            <div class="category-bar"><i style="width:${(v / max) * 100}%"></i></div>
+            <strong>${formatCurrency(v)}</strong>
+        </div>`).join('') : '<p style="opacity:.6;font-size:.8rem">Sem despesas neste mês.</p>';
 }
 
 function renderSummary() {
@@ -1745,8 +1823,16 @@ function renderSummary() {
     const t1 = document.getElementById('summary-part1-title');
     if (t1) t1.textContent = titular ? `Resumo — ${titular}` : 'Meu Resumo';
 
-    // Só titular (ou tudo, se titular vazio — comportamento antigo)
-    renderSummaryPart('', (t) => (!titular || t.user === titular));
+    const matchUser = (t) => (!titular || t.user === titular);
+    renderSummaryPart('', matchUser);
+
+    const year = parseInt(document.getElementById('summary-year-select').value);
+    const monthIdx = parseInt(document.getElementById('summary-month-select').value);
+    if (!year || Number.isNaN(monthIdx)) return;
+    renderMonthsTimeline(year, monthIdx, matchUser);
+    renderSummaryBars(year, monthIdx, matchUser);
+    renderSummaryLine(year, monthIdx, matchUser);
+    renderSummaryCategories(year, monthIdx, matchUser);
 }
 
 async function init() {
