@@ -1995,10 +1995,52 @@ function renderSummaryCategories(year, monthIdx, matchUser) {
         </div>` : '<p style="opacity:.6;font-size:.8rem">Sem despesas neste mês.</p>';
 }
 
+function syncSummarySelects() {
+    const pairs = [
+        ['year', 'summary-year-select', 'summary-year-current', 'summary-year-options'],
+        ['month', 'summary-month-select', 'summary-month-current', 'summary-month-options']
+    ];
+    pairs.forEach(([kind, selectId, currentId, optionsId]) => {
+        const sel = document.getElementById(selectId);
+        const current = document.getElementById(currentId);
+        const panel = document.getElementById(optionsId);
+        if (!sel || !current || !panel) return;
+        const active = sel.options[sel.selectedIndex];
+        current.textContent = active ? active.textContent : '';
+        panel.innerHTML = [...sel.options].map(o => `
+            <button type="button" class="summary-option ${o.value === sel.value ? 'active' : ''}" data-value="${o.value}" onclick="chooseSummaryOption('${kind}', this.dataset.value)">${o.textContent}</button>`).join('');
+    });
+}
+
+function toggleSummaryOptions(kind) {
+    const panel = document.getElementById(`summary-${kind}-options`);
+    if (!panel) return;
+    const open = panel.style.display !== 'block';
+    closeSummaryOptions();
+    panel.style.display = open ? 'block' : 'none';
+}
+
+function closeSummaryOptions() {
+    document.querySelectorAll('.summary-select-options').forEach(p => { p.style.display = 'none'; });
+}
+
+function chooseSummaryOption(kind, value) {
+    const sel = document.getElementById(`summary-${kind}-select`);
+    if (!sel) return;
+    sel.value = value;
+    closeSummaryOptions();
+    renderSummary();
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.summary-select')) closeSummaryOptions();
+});
+
 function renderSummary() {
     const titular = configs.titular;
     const t1 = document.getElementById('summary-part1-title');
     if (t1) t1.textContent = titular ? `Resumo — ${titular}` : 'Meu Resumo';
+    syncSummarySelects();
 
     const matchUser = (t) => (!titular || t.user === titular);
     renderSummaryPart('', matchUser);

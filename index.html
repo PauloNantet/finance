@@ -508,17 +508,25 @@
             <div class="summary-filters-group">
               <div class="summary-filter">
                 <label>Ano:</label>
-                <select
-                  id="summary-year-select"
-                  onchange="renderSummary()"
-                ></select>
+                <div class="summary-select">
+                  <button type="button" id="summary-year-trigger" class="summary-select-trigger" onclick="toggleSummaryOptions('year')">
+                    <span id="summary-year-current">Ano</span>
+                    <span class="summary-select-arrow">▾</span>
+                  </button>
+                  <div id="summary-year-options" class="summary-select-options" style="display: none"></div>
+                  <select id="summary-year-select" class="summary-hidden-select" onchange="renderSummary()"></select>
+                </div>
               </div>
               <div class="summary-filter">
                 <label>Mês:</label>
-                <select
-                  id="summary-month-select"
-                  onchange="renderSummary()"
-                ></select>
+                <div class="summary-select">
+                  <button type="button" id="summary-month-trigger" class="summary-select-trigger" onclick="toggleSummaryOptions('month')">
+                    <span id="summary-month-current">Mês</span>
+                    <span class="summary-select-arrow">▾</span>
+                  </button>
+                  <div id="summary-month-options" class="summary-select-options" style="display: none"></div>
+                  <select id="summary-month-select" class="summary-hidden-select" onchange="renderSummary()"></select>
+                </div>
               </div>
             </div>
           </div>

@@ -2326,19 +2326,6 @@
       "type": "expense",
       "paymentDate": "",
       "vezes": 1
-    },
-    {
-      "id": "1796765064962-income",
-      "description": "666",
-      "amount": "850",
-      "category": "Renda",
-      "date": "2026-11-29",
-      "payment": "Pix",
-      "user": "Paulo",
-      "status": "Pago",
-      "type": "income",
-      "paymentDate": "2026-11-29",
-      "vezes": 1
     }
   ],
   "configs": {
