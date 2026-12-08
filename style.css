@@ -1949,8 +1949,6 @@ html.modal-open {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
 .month-year {
@@ -2097,7 +2095,7 @@ html.modal-open {
 
 .category-row {
   display: grid;
-  grid-template-columns: 130px 1fr 90px;
+  grid-template-columns: 130px 1fr 55px 90px;
   gap: 8px;
   align-items: center;
   font-size: 0.75rem;
@@ -2127,6 +2125,23 @@ html.modal-open {
 .category-row strong {
   text-align: right;
   color: var(--text-main);
+}
+
+.category-percent {
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.category-total {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-color);
+  font-weight: 700;
+}
+
+.category-total span:first-child {
+  color: var(--text-main);
+  font-weight: 700;
 }
 
 .summary-main .summary-layout {

@@ -1966,14 +1966,22 @@ function renderSummaryCategories(year, monthIdx, matchUser) {
         const cat = t.category || 'Sem categoria';
         byCat[cat] = (byCat[cat] || 0) + parseFloat(t.amount || 0);
     });
-    const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const max = rows.length ? rows[0][1] : 1;
-    box.innerHTML = rows.length ? rows.map(([cat, v]) => `
+    const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const total = rows.reduce((s, entry) => s + entry[1], 0);
+    box.innerHTML = rows.length ? `
+        ${rows.map(([cat, v]) => `
         <div class="category-row">
             <span title="${cat}">${cat}</span>
-            <div class="category-bar"><i style="width:${(v / max) * 100}%"></i></div>
+            <div class="category-bar"><i style="width:${total ? (v / total) * 100 : 0}%"></i></div>
+            <span class="category-percent">${(total ? (v / total) * 100 : 0).toFixed(1).replace('.', ',')}%</span>
             <strong>${formatCurrency(v)}</strong>
-        </div>`).join('') : '<p style="opacity:.6;font-size:.8rem">Sem despesas neste mês.</p>';
+        </div>`).join('')}
+        <div class="category-row category-total">
+            <span>Total</span>
+            <div class="category-bar"><i style="width:100%"></i></div>
+            <span class="category-percent">100,0%</span>
+            <strong>${formatCurrency(total)}</strong>
+        </div>` : '<p style="opacity:.6;font-size:.8rem">Sem despesas neste mês.</p>';
 }
 
 function renderSummary() {
