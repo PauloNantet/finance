@@ -2081,10 +2081,64 @@ html.modal-open {
 .bar-val.net-pos { color: var(--income-color); }
 .bar-val.net-neg { color: var(--expense-color); }
 
-.line-chart svg {
+.lines-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lines-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.lines-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lines-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-in { background: var(--income-color); }
+.dot-out { background: var(--expense-color); }
+
+.lines-active {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.lines-active strong.in { color: var(--income-color); }
+.lines-active strong.out { color: var(--expense-color); }
+
+.lines-svg svg {
   width: 100%;
-  height: 130px;
+  height: 140px;
   display: block;
+}
+
+.lines-months {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2%;
+  font-size: 0.58rem;
+  color: var(--text-secondary);
+}
+
+.lines-months span.active {
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .category-chart {

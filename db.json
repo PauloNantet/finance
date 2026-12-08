@@ -18,12 +18,12 @@
       "date": "2026-12-18",
       "payment": "Pix",
       "description": "Conta Internet",
-      "amount": "142",
+      "amount": "0",
       "category": "Mensais",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-08",
       "vezes": 1
     },
     {
@@ -242,9 +242,9 @@
       "date": "2026-11-11",
       "payment": "Nubank",
       "user": "Raphael",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-04",
       "vezes": 12
     },
     {
@@ -385,9 +385,9 @@
       "date": "2026-11-10",
       "payment": "BV",
       "user": "Claudia",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-03",
       "vezes": 10
     },
     {
@@ -580,9 +580,9 @@
       "date": "2026-11-25",
       "payment": "Inter",
       "user": "Raphael",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-04",
       "vezes": 8
     },
     {
@@ -931,9 +931,9 @@
       "date": "2026-11-24",
       "payment": "Inter",
       "user": "Raphael",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-04",
       "vezes": 6
     },
     {
@@ -1126,9 +1126,9 @@
       "date": "2026-10-30",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1139,9 +1139,9 @@
       "date": "2026-10-31",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1152,9 +1152,9 @@
       "date": "2026-10-31",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1165,9 +1165,9 @@
       "date": "2026-11-01",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1178,9 +1178,9 @@
       "date": "2026-11-01",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1191,9 +1191,9 @@
       "date": "2026-11-01",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1204,9 +1204,9 @@
       "date": "2026-11-02",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1217,9 +1217,9 @@
       "date": "2026-11-02",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1230,9 +1230,9 @@
       "date": "2026-11-02",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1243,9 +1243,9 @@
       "date": "2026-11-03",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1256,9 +1256,9 @@
       "date": "2026-11-04",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1269,9 +1269,9 @@
       "date": "2026-11-05",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1282,9 +1282,9 @@
       "date": "2026-11-07",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1295,9 +1295,9 @@
       "date": "2026-11-07",
       "payment": "BV",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 1
     },
     {
@@ -1307,7 +1307,7 @@
       "category": "Samyra",
       "date": "2026-11-10",
       "payment": "Nubank",
-      "user": "Tamyres",
+      "user": "Paulo",
       "status": "Pendente",
       "type": "expense",
       "paymentDate": "",
@@ -1685,9 +1685,9 @@
       "date": "2026-11-15",
       "payment": "Nubank",
       "user": "Junior",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-08",
       "vezes": 1
     },
     {
@@ -1783,15 +1783,15 @@
     },
     {
       "id": "1794949758530",
-      "description": "Faltou do Cartao 15 e 25",
+      "description": "Faltou do Cartao 15 e 25 - Tamyres",
       "amount": "293.47",
       "category": "Diversos",
-      "date": "2026-11-17",
+      "date": "2026-12-01",
       "payment": "Pix",
-      "user": "Tamyres",
-      "status": "Pendente",
+      "user": "Paulo",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-08",
       "vezes": 1
     },
     {
@@ -2136,7 +2136,7 @@
       "id": "1796411275401",
       "description": "Auto Peças Conquista - Aditivo",
       "amount": "19.99",
-      "category": "Diversos",
+      "category": "Carro",
       "date": "2026-12-04",
       "payment": "BV",
       "user": "Paulo",
@@ -2222,10 +2222,128 @@
       "type": "income",
       "paymentDate": "2026-12-03",
       "vezes": 1
+    },
+    {
+      "id": "1796756840990",
+      "description": "Uber",
+      "amount": "4.98",
+      "category": "Transporte",
+      "date": "2026-12-06",
+      "payment": "Inter",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796756969925",
+      "description": "Uber",
+      "amount": "4.98",
+      "category": "Transporte",
+      "date": "2026-12-06",
+      "payment": "Inter",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796756997365",
+      "description": "Uber",
+      "amount": "7.9",
+      "category": "Transporte",
+      "date": "2026-12-07",
+      "payment": "Inter",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796757011494",
+      "description": "Uber",
+      "amount": "5.92",
+      "category": "Transporte",
+      "date": "2026-12-07",
+      "payment": "Inter",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796757803429",
+      "description": "Renato - Jr delivery",
+      "amount": "60",
+      "category": "Lazer",
+      "date": "2026-12-06",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "expense",
+      "paymentDate": "2026-12-06",
+      "vezes": 1
+    },
+    {
+      "id": "1796757850501",
+      "description": "Alex de Jesus - Amendoin Feira",
+      "amount": "5",
+      "category": "Diversos",
+      "date": "2026-12-06",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "expense",
+      "paymentDate": "2026-12-06",
+      "vezes": 1
+    },
+    {
+      "id": "1796758350918",
+      "description": "Restaurante",
+      "amount": "19",
+      "category": "Diversos",
+      "date": "2026-12-05",
+      "payment": "BV",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796758411181",
+      "description": "Posto Nova Queimados",
+      "amount": "28.91",
+      "category": "Carro",
+      "date": "2026-12-05",
+      "payment": "BV",
+      "user": "Paulo",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796765064962-income",
+      "description": "666",
+      "amount": "850",
+      "category": "Renda",
+      "date": "2026-11-29",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-11-29",
+      "vezes": 1
     }
   ],
   "configs": {
     "category": [
+      "Carro",
       "Cartao",
       "Casa",
       "Diversos",
@@ -2257,18 +2375,18 @@
       "Tamyres"
     ],
     "userContacts": {
-      "Claudia": "",
-      "Diego": "",
+      "Claudia": "21970287343",
+      "Diego": "21968638748",
       "Gabriel": "21974343291",
-      "Junior": "",
-      "Kaio": "",
-      "Marco": "",
-      "Paulo": "",
-      "Raphael": "",
-      "Renan": "",
-      "Renato": "",
-      "Sidicley": "",
-      "Tamyres": ""
+      "Junior": "21975331656",
+      "Kaio": "21981483378",
+      "Marco": "21994598579",
+      "Paulo": "21977163259",
+      "Raphael": "21973970261",
+      "Renan": "21966810974",
+      "Renato": "21968247175",
+      "Sidicley": "21982458828",
+      "Tamyres": "21982910886"
     },
     "payment": [
       {
@@ -2354,6 +2472,7 @@
       "Pagamento Loja",
       "Pet Shop",
       "Posto Enzo",
+      "Posto Nova Queimados",
       "Posto Potigua",
       "Restaurante",
       "S. S. Vieira",
@@ -2365,6 +2484,7 @@
       "Sorveteria",
       "Supermercado",
       "Supermercado Feira Nova",
+      "Uber",
       "V5supermarchelltda"
     ]
   }

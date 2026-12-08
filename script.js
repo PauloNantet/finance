@@ -1605,11 +1605,10 @@ function debtBadge(r) {
 function renderDebtPeople(records) {
     const box = document.getElementById('debts-people');
     const term = document.getElementById('debts-search').value.trim().toLowerCase();
-    const onlyLate = document.getElementById('debts-only-late').checked;
     const debtors = records
         .filter(r => r.balance > 0.005)
         .filter(r => !term || r.user.toLowerCase().includes(term))
-        .filter(r => !onlyLate || (r.days !== null && r.days < 0))
+        .filter(r => !debtUrgentOnly || r.debts.some(isUrgentDebt))
         .sort((a, b) => (a.oldestDue || '9999').localeCompare(b.oldestDue || '9999') || b.balance - a.balance);
     box.innerHTML = '';
     debtors.forEach(r => {
@@ -1630,15 +1629,17 @@ function renderDebtPeople(records) {
     if (!debtors.length) box.innerHTML = '<p class="debts-empty">Nenhuma pendência encontrada.</p>';
 }
 
-function getShownDebts(r) {
-    if (!debtUrgentOnly) return r.debts;
+function isUrgentDebt(t) {
     const now = new Date();
     const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    return r.debts.filter(t => {
-        const due = dueDateStr(t) || t.date || '';
-        const days = daysUntilDebt(due);
-        return days !== null && (days <= 3 || due.slice(0, 7) === currentMonth);
-    });
+    const due = dueDateStr(t) || t.date || '';
+    const days = daysUntilDebt(due);
+    return days !== null && (days <= 3 || due.slice(0, 7) === currentMonth);
+}
+
+function getShownDebts(r) {
+    if (!debtUrgentOnly) return r.debts;
+    return r.debts.filter(isUrgentDebt);
 }
 
 function renderDebtDetail(records) {
@@ -1677,10 +1678,6 @@ function renderDebtDetail(records) {
             <div><h3>${r.user}</h3>${debtBadge(r)}</div>
             <div><span>Saldo em aberto</span> <strong>${formatCurrency(shownBalance)}</strong></div>
         </div>
-        <label class="debts-check debts-detail-filter">
-            <input type="checkbox" id="debts-detail-urgent" ${debtUrgentOnly ? 'checked' : ''} />
-            Só urgentes (atrasadas, do mês e até 3 dias)
-        </label>
         ${note}
         <div class="table-container">
         <table class="debts-entry-table">
@@ -1730,8 +1727,7 @@ function buildDebtMessage(r) {
             });
         return `${label}\n${cards.join('\n\n')}\n\nTotal ${label}: ${formatCurrency(monthTotal)}`;
     });
-    const total = picked.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
-    return `Olá, ${r.user}!\n\nSegue a cobrança em aberto:\n\n${blocks.join('\n\n')}\n\nTotal geral: ${formatCurrency(total)}`;
+    return blocks.join('\n\n');
 }
 
 const debtsDetailEl = document.getElementById('debts-detail');
@@ -1808,15 +1804,14 @@ debtsDetailEl.addEventListener('change', (e) => {
         renderDebtDetail(getDebtRecords());
         return;
     }
-    if (e.target.id === 'debts-detail-urgent') {
-        debtUrgentOnly = e.target.checked;
-        selectedDebtIds.clear();
-        renderDebtDetail(getDebtRecords());
-    }
 });
 
 document.getElementById('debts-search').addEventListener('input', () => renderDebtPeople(getDebtRecords()));
-document.getElementById('debts-only-late').addEventListener('change', () => renderDebtPeople(getDebtRecords()));
+document.getElementById('debts-only-late').addEventListener('change', (e) => {
+    debtUrgentOnly = e.target.checked;
+    selectedDebtIds.clear();
+    renderDebtCenter();
+});
 
 function refKey(ref) { return ref.year * 100 + ref.month; }
 
@@ -1876,17 +1871,6 @@ function summaryStatsFor(year, monthIdx, matchUser) {
     return { inSum, outSum, net: inSum - outSum };
 }
 
-function summaryBalanceUpTo(year, monthIdx, matchUser) {
-    const key = year * 100 + monthIdx;
-    let balance = 0;
-    transactions.forEach(t => {
-        if (!matchUser(t)) return;
-        if (effKey(t) > key) return;
-        balance += (t.type === 'income' ? 1 : -1) * parseFloat(t.amount || 0);
-    });
-    return balance;
-}
-
 function renderMonthsTimeline(year, monthIdx, matchAll) {
     const box = document.getElementById('months-list');
     if (!box) return;
@@ -1931,29 +1915,56 @@ function renderSummaryBars(year, monthIdx, matchUser) {
         </div>`).join('');
 }
 
-function renderSummaryLine(year, monthIdx, matchUser) {
-    const box = document.getElementById('summary-line');
+function renderSummaryLines(year, monthIdx, matchUser) {
+    const box = document.getElementById('summary-lines');
     if (!box) return;
-    const values = monthNames.map((_, i) => summaryBalanceUpTo(year, i, matchUser));
-    const min = Math.min(0, ...values);
-    const max = Math.max(0, ...values);
-    const span = max - min || 1;
-    const points = values.map((v, i) => ({
-        x: 10 + i * 580 / 11,
-        y: 112 - ((v - min) / span) * 100
-    }));
-    const line = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    const active = points[monthIdx];
-    const zeroY = 112 - ((0 - min) / span) * 100;
-    box.innerHTML = `<svg viewBox="0 0 600 130" preserveAspectRatio="none">
-        <line x1="0" y1="${zeroY}" x2="600" y2="${zeroY}" stroke="var(--border-color)" stroke-width="1" />
-        <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke" />
-        <circle cx="${active.x}" cy="${active.y}" r="4" fill="var(--primary)" />
-        <text x="${active.x}" y="${Math.max(12, active.y - 9)}" fill="var(--primary)" font-size="11" text-anchor="middle">${compactValue(values[monthIdx])}</text>
-    </svg>
-    <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--text-secondary)">
-        <span>${formatCurrency(min)}</span><span>${formatCurrency(max)}</span>
-    </div>`;
+    const data = monthNames.map((_, i) => summaryStatsFor(year, i, matchUser));
+    const max = Math.max(1, ...data.flatMap(d => [d.inSum, d.outSum]));
+    const left = 12, right = 588, top = 12, bottom = 132;
+    const x = i => left + i * (right - left) / 11;
+    const y = v => bottom - (v / max) * (bottom - top);
+    const line = key => data.map((d, i) => `${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' ');
+    const area = key => `M ${x(0).toFixed(1)} ${bottom} ` + data.map((d, i) => `L ${x(i).toFixed(1)} ${y(d[key]).toFixed(1)}`).join(' ') + ` L ${x(11).toFixed(1)} ${bottom} Z`;
+    const grid = [0.25, 0.5, 0.75, 1].map(f => {
+        const gy = y(max * f).toFixed(1);
+        return `<line x1="${left}" y1="${gy}" x2="${right}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" />`;
+    }).join('');
+    const activeX = x(monthIdx).toFixed(1);
+    const activeIn = data[monthIdx].inSum;
+    const activeOut = data[monthIdx].outSum;
+    box.innerHTML = `
+        <div class="lines-legend">
+            <span><i class="dot-in"></i> Receitas</span>
+            <span><i class="dot-out"></i> Despesas</span>
+        </div>
+        <div class="lines-active">
+            <span>${monthNames[monthIdx]}</span>
+            <strong class="in">${formatCurrency(activeIn)}</strong>
+            <strong class="out">${formatCurrency(activeOut)}</strong>
+        </div>
+        <div class="lines-svg">
+            <svg viewBox="0 0 600 145" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="gradIn" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style="stop-color:var(--income-color);stop-opacity:0.35" />
+                        <stop offset="100%" style="stop-color:var(--income-color);stop-opacity:0" />
+                    </linearGradient>
+                    <linearGradient id="gradOut" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style="stop-color:var(--expense-color);stop-opacity:0.3" />
+                        <stop offset="100%" style="stop-color:var(--expense-color);stop-opacity:0" />
+                    </linearGradient>
+                </defs>
+                ${grid}
+                <rect x="${Math.max(0, x(monthIdx) - 14).toFixed(1)}" y="${top}" width="28" height="${bottom - top}" fill="var(--primary-glow)" />
+                <path d="${area('inSum')}" fill="url(#gradIn)" />
+                <path d="${area('outSum')}" fill="url(#gradOut)" />
+                <polyline points="${line('inSum')}" fill="none" stroke="var(--income-color)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                <polyline points="${line('outSum')}" fill="none" stroke="var(--expense-color)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                <circle cx="${activeX}" cy="${y(activeIn).toFixed(1)}" r="4" fill="var(--income-color)" stroke="var(--bg-secondary)" stroke-width="2" vector-effect="non-scaling-stroke" />
+                <circle cx="${activeX}" cy="${y(activeOut).toFixed(1)}" r="4" fill="var(--expense-color)" stroke="var(--bg-secondary)" stroke-width="2" vector-effect="non-scaling-stroke" />
+            </svg>
+        </div>
+        <div class="lines-months">${monthNames.map((m, i) => `<span class="${i === monthIdx ? 'active' : ''}">${i + 1}</span>`).join('')}</div>`;
 }
 
 function renderSummaryCategories(year, monthIdx, matchUser) {
@@ -1997,7 +2008,7 @@ function renderSummary() {
     if (!year || Number.isNaN(monthIdx)) return;
     renderMonthsTimeline(year, monthIdx, matchUser);
     renderSummaryBars(year, monthIdx, matchUser);
-    renderSummaryLine(year, monthIdx, matchUser);
+    renderSummaryLines(year, monthIdx, matchUser);
     renderSummaryCategories(year, monthIdx, matchUser);
 }
 
