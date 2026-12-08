@@ -88,6 +88,10 @@
                   <span class="action-icon">⚙️</span>
                   <span>Configurações</span>
                 </button>
+                <button id="btn-wa" class="action-btn" title="Conectar WhatsApp">
+                  <span class="action-icon">💬</span>
+                  <span>WhatsApp</span>
+                </button>
                 <button id="btn-logout" class="action-btn" title="Sair (Deslogar)">
                   <span class="action-icon">🚪</span>
                   <span>Sair</span>
@@ -611,8 +615,13 @@
                   id="new-user"
                   placeholder="Novo usuário..."
                 />
+                <input
+                  type="text"
+                  id="new-user-contact"
+                  placeholder="Contato WhatsApp"
+                />
                 <button
-                  onclick="addConfig('user', 'new-user')"
+                  onclick="addConfig('user', 'new-user', 'new-user-contact')"
                   title="Adicionar"
                 >
                   ＋
@@ -797,6 +806,25 @@
         </section>
       </div>
       <!-- Fim settings-overlay -->
+
+      <div id="wa-overlay" class="modal-overlay" style="display: none">
+        <section class="settings-panel wa-panel">
+          <div class="settings-header">
+            <h2>WhatsApp</h2>
+            <button id="btn-close-wa" class="btn-close">×</button>
+          </div>
+          <div class="wa-body">
+            <p id="wa-status-text">Verificando conexão...</p>
+            <img id="wa-qr" class="wa-qr" alt="QR Code WhatsApp" style="display: none" />
+            <div class="wa-actions">
+              <button id="btn-wa-connect" class="wa-connect-btn">Conectar</button>
+              <button id="btn-wa-cancel" class="wa-connect-btn wa-secondary">Cancelar</button>
+              <button id="btn-wa-reset" class="wa-connect-btn wa-secondary">Trocar número</button>
+            </div>
+            <p class="wa-hint">Escaneie com o celular do titular. "Trocar número" apaga a sessão atual e gera um novo QR.</p>
+          </div>
+        </section>
+      </div>
     </div>
     <!-- Fim container -->
 

@@ -117,7 +117,7 @@ const inputPaymentDateIncome = document.getElementById('payment-date-income');
 
 let transactions = [];
 let configs = {
-    category: [], user: [], payment: [], paymentIncome: [], status: [], type: ['Receita', 'Despesa'], titular: '', descriptions: []
+    category: [], user: [], userContacts: {}, payment: [], paymentIncome: [], status: [], type: ['Receita', 'Despesa'], titular: '', descriptions: []
 };
 
 function findPaymentCfg(name) {
@@ -436,6 +436,10 @@ async function loadData() {
             };
 
             if (!configs.type || configs.type.length === 0) configs.type = ['Receita', 'Despesa'];
+            if (!configs.userContacts || typeof configs.userContacts !== 'object' || Array.isArray(configs.userContacts)) configs.userContacts = {};
+            (configs.user || []).forEach(u => {
+                if (!(u in configs.userContacts)) configs.userContacts[u] = '';
+            });
             if (!Array.isArray(configs.payment)) configs.payment = [];
             // Migração: Tipo Receita separado. Se ainda não existe, inicia com Dinheiro + Pix (usados hoje em receitas)
             if (!Array.isArray(configs.paymentIncome) || configs.paymentIncome.length === 0) {
@@ -892,7 +896,26 @@ function renderSettingsList(type, id) {
         const li = document.createElement('li');
         const name = typeof v === 'object' ? v.name : v;
 
-        if (type === 'payment' || type === 'paymentIncome') {
+        if (type === 'user') {
+            const contact = document.createElement('input');
+            contact.type = 'text';
+            contact.className = 'user-contact-input';
+            contact.value = (configs.userContacts && configs.userContacts[name]) || '';
+            contact.placeholder = 'Contato WhatsApp';
+            contact.onchange = () => {
+                if (!configs.userContacts || typeof configs.userContacts !== 'object') configs.userContacts = {};
+                configs.userContacts[name] = contact.value.trim();
+                saveToServer();
+            };
+            li.innerHTML = '<span class="user-name"></span>';
+            li.querySelector('.user-name').textContent = name;
+            li.appendChild(contact);
+            const remove = document.createElement('span');
+            remove.className = 'btn-remove-config';
+            remove.textContent = '×';
+            remove.onclick = (ev) => { ev.stopPropagation(); removeConfig('user', name); };
+            li.appendChild(remove);
+        } else if (type === 'payment' || type === 'paymentIncome') {
             const tag = v.avista ? 'À vista' : `Fecha ${closingDayOf(v)} · Vence ${dueDayOf(v)}`;
             li.innerHTML = `
                 <div class="payment-info">
@@ -910,10 +933,16 @@ function renderSettingsList(type, id) {
     });
 }
 
-function addConfig(type, id) {
+function addConfig(type, id, contactId) {
     const val = document.getElementById(id).value.trim();
     if (val && !configs[type].includes(val)) {
         configs[type].push(val);
+        if (type === 'user') {
+            if (!configs.userContacts || typeof configs.userContacts !== 'object' || Array.isArray(configs.userContacts)) configs.userContacts = {};
+            const contactEl = contactId ? document.getElementById(contactId) : null;
+            configs.userContacts[val] = contactEl ? contactEl.value.trim() : '';
+            if (contactEl) contactEl.value = '';
+        }
         sortConfigLists();
         saveToServer(); populateSelects(); updateUI();
         document.getElementById(id).value = '';
@@ -936,6 +965,7 @@ function addPaymentConfig(kind, inputId) {
 function removeConfig(type, name) {
     if (type === 'payment' || type === 'paymentIncome') configs[type] = (configs[type] || []).filter(p => p.name !== name);
     else configs[type] = configs[type].filter(v => v !== name);
+    if (type === 'user' && configs.userContacts) delete configs.userContacts[name];
     saveToServer(); populateSelects(); updateUI();
 }
 
@@ -1259,7 +1289,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && actionsPanel.style.display === 'block') closeActions();
 });
-['btn-reset-filters', 'btn-load-db', 'btn-save-db', 'btn-theme', 'btn-settings', 'btn-logout'].forEach((id) => {
+['btn-reset-filters', 'btn-load-db', 'btn-save-db', 'btn-theme', 'btn-settings', 'btn-wa', 'btn-logout'].forEach((id) => {
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', closeActions);
 });
@@ -1297,6 +1327,100 @@ if (btnLogout) btnLogout.onclick = () => {
     window.location.href = 'login.html';
 };
 settingsOverlay.onclick = (e) => { if (e.target === settingsOverlay) { settingsOverlay.style.display = 'none'; lockPageScroll(false); } };
+
+const waOverlay = document.getElementById('wa-overlay');
+const waStatusText = document.getElementById('wa-status-text');
+const waQrImg = document.getElementById('wa-qr');
+let waPollTimer = null;
+
+function stopWaPolling() {
+  if (waPollTimer) { clearInterval(waPollTimer); waPollTimer = null; }
+}
+
+function startWaPolling() {
+  stopWaPolling();
+  waPollTimer = setInterval(refreshWaStatus, 2500);
+}
+
+async function refreshWaStatus() {
+  try {
+    const res = await fetch('/api/wa/status', { headers: authHeaders() });
+    if (res.status === 401) { logoutForced(); return; }
+    const data = await res.json();
+    const labels = {
+      connected: 'WhatsApp conectado. Já pode enviar cobranças.',
+      qr: 'Escaneie o QR Code com o celular do titular.',
+      connecting: 'Conectando...',
+      disconnected: 'Desconectado. Clique em Conectar.'
+    };
+    let text = labels[data.status] || 'Verificando conexão...';
+    if (data.error && data.status !== 'connected' && data.status !== 'qr') text = data.error;
+    waStatusText.textContent = text;
+    if (data.qr && data.status === 'qr') {
+      waQrImg.src = data.qr;
+      waQrImg.style.display = 'block';
+    } else {
+      waQrImg.style.display = 'none';
+    }
+    if (data.status === 'connected' || data.status === 'disconnected') stopWaPolling();
+  } catch (err) {
+    waStatusText.textContent = 'Não foi possível consultar o status.';
+    stopWaPolling();
+  }
+}
+
+function closeWa() {
+  waOverlay.style.display = 'none';
+  lockPageScroll(false);
+  stopWaPolling();
+}
+
+document.getElementById('btn-wa').onclick = () => {
+  closeActions();
+  waOverlay.style.display = 'flex';
+  lockPageScroll(true);
+  startWaPolling();
+  refreshWaStatus();
+};
+document.getElementById('btn-close-wa').onclick = closeWa;
+waOverlay.onclick = (e) => { if (e.target === waOverlay) closeWa(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && waOverlay.style.display === 'flex') closeWa();
+});
+document.getElementById('btn-wa-connect').onclick = async () => {
+  waStatusText.textContent = 'Conectando...';
+  startWaPolling();
+  try {
+    const res = await fetch('/api/wa/connect', { method: 'POST', headers: authHeaders() });
+    if (res.status === 401) { logoutForced(); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      waStatusText.textContent = data.error || 'Falha ao conectar.';
+      stopWaPolling();
+      return;
+    }
+    await refreshWaStatus();
+  } catch (err) {
+    waStatusText.textContent = 'Falha ao conectar.';
+    stopWaPolling();
+  }
+};
+document.getElementById('btn-wa-cancel').onclick = async () => {
+  try {
+    await fetch('/api/wa/cancel', { method: 'POST', headers: authHeaders() });
+  } catch (err) {}
+  waStatusText.textContent = 'Conexão cancelada.';
+  waQrImg.style.display = 'none';
+  stopWaPolling();
+};
+document.getElementById('btn-wa-reset').onclick = async () => {
+  try {
+    await fetch('/api/wa/reset', { method: 'POST', headers: authHeaders() });
+  } catch (err) {}
+  waStatusText.textContent = 'Sessão apagada. Clique em Conectar para gerar um novo QR.';
+  waQrImg.style.display = 'none';
+  stopWaPolling();
+};
 btnSaveDb.onclick = () => {
     const blob = new Blob([JSON.stringify({ transactions, configs }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'finance.json'; a.click();
@@ -1309,6 +1433,10 @@ inputDb.onchange = e => {
         transactions = d.transactions || [];
         // Usar merge para preservar o titular se ele já estiver definido localmente
         configs = { ...configs, ...(d.configs || {}) };
+        if (!configs.userContacts || typeof configs.userContacts !== 'object' || Array.isArray(configs.userContacts)) configs.userContacts = {};
+        (configs.user || []).forEach(u => {
+            if (!(u in configs.userContacts)) configs.userContacts[u] = '';
+        });
         configs.payment = migratePayments(configs.payment);
         configs.paymentIncome = migratePayments(configs.paymentIncome);
         sortConfigLists();
@@ -1561,6 +1689,7 @@ function renderDebtDetail(records) {
         </table>
         </div>
         <div class="debts-tools">
+            <button id="btn-debt-whatsapp">Enviar WhatsApp</button>
             <button id="btn-debt-copy">${selectedCount ? `Copiar ${selectedCount} selecionada(s)` : 'Copiar cobrança'}</button>
             ${selectedCount ? '<button id="btn-debt-clear-selection">Limpar seleção</button>' : ''}
         </div>
@@ -1607,6 +1736,35 @@ function buildDebtMessage(r) {
 
 const debtsDetailEl = document.getElementById('debts-detail');
 debtsDetailEl.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-debt-whatsapp')) {
+        const r = getDebtRecords().find(x => x.user === selectedDebtor);
+        if (!r) return;
+        const msg = buildDebtMessage(r);
+        if (!msg) return;
+        const phone = (configs.userContacts && configs.userContacts[selectedDebtor]) || '';
+        if (!phone) {
+            alert(`Cadastre o contato de ${selectedDebtor} em Configurações > Usuários.`);
+            return;
+        }
+        const btn = e.target.closest('#btn-debt-whatsapp');
+        const label = btn.textContent;
+        btn.textContent = 'Enviando...';
+        fetch('/api/wa/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ phone, message: msg })
+        }).then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Falha ao enviar');
+            btn.textContent = 'Enviado!';
+        }).catch(err => {
+            btn.textContent = 'Erro';
+            alert(err.message);
+        }).finally(() => {
+            setTimeout(() => { btn.textContent = label; }, 2000);
+        });
+        return;
+    }
     if (e.target.closest('#btn-debt-copy')) {
         const r = getDebtRecords().find(x => x.user === selectedDebtor);
         if (!r) return;

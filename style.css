@@ -1088,6 +1088,60 @@ td:last-child {
   animation: fadeIn 0.2s ease-out;
 }
 
+.wa-panel {
+  max-width: 420px;
+}
+
+.wa-body {
+  padding: 20px;
+  text-align: center;
+}
+
+.wa-body p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.wa-qr {
+  width: 220px;
+  height: 220px;
+  margin: 12px auto;
+  display: block;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.wa-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.wa-connect-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--primary);
+  background: var(--primary-glow);
+  color: var(--primary);
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+.wa-connect-btn.wa-secondary {
+  border-color: var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.wa-hint {
+  margin-top: 12px;
+  font-size: 0.72rem !important;
+}
+
 .settings-panel {
   background: var(--bg-secondary);
   border: 1px solid var(--glass-border);
@@ -1321,6 +1375,29 @@ html.modal-open {
 
 .config-list li:hover {
   background: var(--bg-hover);
+}
+
+.user-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-contact-input {
+  width: 140px;
+  background: var(--bg-input);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  color: var(--text-main);
+  font-family: var(--font-family);
+  font-size: 0.75rem;
+}
+
+.add-config #new-user-contact {
+  width: 140px;
 }
 
 .btn-remove-config {

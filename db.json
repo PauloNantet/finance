@@ -44,12 +44,12 @@
       "date": "2026-12-05",
       "payment": "Pix",
       "description": "Pagamento Loja",
-      "amount": "370",
+      "amount": "305",
       "category": "Renda",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "income",
-      "paymentDate": "",
+      "paymentDate": "2026-12-07",
       "vezes": 1
     },
     {
@@ -57,12 +57,12 @@
       "date": "2026-12-06",
       "payment": "Pix",
       "description": "Pagamento Feira",
-      "amount": "120",
+      "amount": "100",
       "category": "Renda",
       "user": "Paulo",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "income",
-      "paymentDate": "",
+      "paymentDate": "2026-12-06",
       "vezes": 1
     },
     {
@@ -320,9 +320,9 @@
       "date": "2026-11-05",
       "payment": "BV",
       "user": "Renato",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 10
     },
     {
@@ -450,9 +450,9 @@
       "date": "2026-11-10",
       "payment": "BV",
       "user": "Renato",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 6
     },
     {
@@ -476,9 +476,9 @@
       "date": "2026-10-30",
       "payment": "BV",
       "user": "Sidicley",
-      "status": "Pendente",
+      "status": "Pago",
       "type": "expense",
-      "paymentDate": "",
+      "paymentDate": "2026-12-05",
       "vezes": 6
     },
     {
@@ -2144,10 +2144,89 @@
       "type": "expense",
       "paymentDate": "",
       "vezes": 1
+    },
+    {
+      "id": "1796651236600",
+      "description": "Faltou do Cartao BV - 05/12",
+      "amount": "73.33",
+      "category": "Cartao",
+      "date": "2026-12-05",
+      "payment": "Pix",
+      "user": "Renato",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796651595936",
+      "description": "Faltou do Cartao BV - 05/12",
+      "amount": "24.51",
+      "category": "Cartao",
+      "date": "2026-12-05",
+      "payment": "Pix",
+      "user": "Sidicley",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796672655051-income",
+      "description": "13° salario",
+      "amount": "395",
+      "category": "Renda",
+      "date": "2026-12-07",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-12-07",
+      "vezes": 1
+    },
+    {
+      "id": "1796673374786",
+      "description": "Cartao BV Rob",
+      "amount": "84",
+      "category": "Cartao",
+      "date": "2026-12-01",
+      "payment": "Pix",
+      "user": "Renato",
+      "status": "Pendente",
+      "type": "expense",
+      "paymentDate": "",
+      "vezes": 1
+    },
+    {
+      "id": "1796673602082",
+      "description": "Carlao Taekwondo - Exame de faixa",
+      "amount": "400",
+      "category": "Hobby",
+      "date": "2026-12-04",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "expense",
+      "paymentDate": "2026-12-04",
+      "vezes": 1
+    },
+    {
+      "id": "1796673717017-income",
+      "description": "Log Gold - Evento Claro",
+      "amount": "350",
+      "category": "Renda",
+      "date": "2026-12-03",
+      "payment": "Pix",
+      "user": "Paulo",
+      "status": "Pago",
+      "type": "income",
+      "paymentDate": "2026-12-03",
+      "vezes": 1
     }
   ],
   "configs": {
     "category": [
+      "Cartao",
       "Casa",
       "Diversos",
       "Emprestimo",
@@ -2177,6 +2256,20 @@
       "Sidicley",
       "Tamyres"
     ],
+    "userContacts": {
+      "Claudia": "",
+      "Diego": "",
+      "Gabriel": "21974343291",
+      "Junior": "",
+      "Kaio": "",
+      "Marco": "",
+      "Paulo": "",
+      "Raphael": "",
+      "Renan": "",
+      "Renato": "",
+      "Sidicley": "",
+      "Tamyres": ""
+    },
     "payment": [
       {
         "name": "Nubank",
@@ -2241,6 +2334,8 @@
       "Conta Claro",
       "Conta Internet",
       "Deposito de Gaz",
+      "Eventos",
+      "Faltou do Cartao \"CARTAO\" - \"DATA\"",
       "Farmacia",
       "Galo Moto Pecas",
       "Gordin Moto Pecas",
